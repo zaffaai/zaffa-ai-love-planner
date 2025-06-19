@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Heart, Star, MapPin, Phone, Globe, Instagram, Facebook } from 'lucide-react';
+import { Heart, MapPin, Phone, Globe, Instagram, Facebook } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header';
 import { useToast } from '@/hooks/use-toast';
@@ -16,9 +16,7 @@ const VendorDetails = () => {
     id: 1,
     name: 'Elegant Events Co.',
     category: 'Wedding Planner',
-    city: 'New York',
-    rating: 4.9,
-    reviews: 125,
+    city: 'Alexandria',
     phone: '+1 (555) 123-4567',
     website: 'www.elegantevents.com',
     instagram: '@elegantevents',
@@ -76,23 +74,13 @@ const VendorDetails = () => {
         <div className="px-4 py-6 space-y-6">
           {/* Basic Info */}
           <div className="wedding-card p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-800 mb-1">{vendor.name}</h1>
-                <p className="text-rose-500 font-medium">{vendor.category}</p>
+            <div className="mb-4">
+              <h1 className="text-2xl font-bold text-gray-800 mb-1">{vendor.name}</h1>
+              <p className="text-rose-500 font-medium mb-2">{vendor.category}</p>
+              <div className="flex items-center gap-2 text-gray-600">
+                <MapPin size={16} />
+                <span>{vendor.city}</span>
               </div>
-              <div className="text-right">
-                <div className="flex items-center gap-1 mb-1">
-                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                  <span className="font-semibold">{vendor.rating}</span>
-                </div>
-                <p className="text-sm text-gray-600">{vendor.reviews} reviews</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 text-gray-600 mb-4">
-              <MapPin size={16} />
-              <span>{vendor.city}</span>
             </div>
 
             <p className="text-gray-700 leading-relaxed">{vendor.description}</p>

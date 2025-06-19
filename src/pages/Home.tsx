@@ -1,8 +1,9 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Calendar, MapPin, Star } from 'lucide-react';
+import { Search, Calendar, MapPin, Star, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import Header from '@/components/Header';
 
 const Home = () => {
@@ -29,16 +30,14 @@ const Home = () => {
       id: 1,
       name: 'Elegant Events Co.',
       category: 'Wedding Planner',
-      city: 'New York',
-      rating: 4.9,
+      city: 'Alexandria',
       image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop'
     },
     {
       id: 2,
       name: 'Bloom & Blossom',
       category: 'Florist',
-      city: 'Los Angeles',
-      rating: 4.8,
+      city: 'Alexandria',
       image: 'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&h=250&fit=crop'
     }
   ];
@@ -48,6 +47,16 @@ const Home = () => {
       <Header title="Zaffa AI" />
       
       <div className="px-4 py-6 max-w-md mx-auto space-y-6">
+        {/* Alexandria Banner */}
+        <div className="wedding-card p-4 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
+          <div className="flex items-center justify-center gap-2">
+            <MapPin size={16} className="text-rose-500" />
+            <p className="text-sm text-gray-700 text-center">
+              Currently available in Alexandria — more cities coming soon
+            </p>
+          </div>
+        </div>
+
         {/* Welcome Section */}
         <div className="wedding-card p-6 text-center">
           <div className="flex justify-center mb-4">
@@ -86,6 +95,27 @@ const Home = () => {
           })}
         </div>
 
+        {/* Coming Soon - Bridal Wishlist */}
+        <div className="wedding-card p-6 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Gift className="w-6 h-6 text-purple-500" />
+              <h3 className="text-lg font-semibold text-gray-800">Bridal Wishlist</h3>
+            </div>
+            <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200">
+              Coming Soon
+            </Badge>
+          </div>
+          <p className="text-sm text-gray-600 mb-3">
+            Create a wishlist of wedding items you need - shoes, jewelry, accessories, and more. 
+            Share it with friends and family who can mark items as gifted to avoid duplicates.
+          </p>
+          <div className="flex items-center gap-2 text-xs text-purple-600">
+            <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+            <span>Stay tuned for this exciting feature!</span>
+          </div>
+        </div>
+
         {/* Featured Vendors */}
         <div>
           <div className="flex items-center justify-between mb-4">
@@ -115,15 +145,9 @@ const Home = () => {
                   <div className="flex-1">
                     <h4 className="font-semibold text-gray-800 mb-1">{vendor.name}</h4>
                     <p className="text-sm text-rose-500 mb-1">{vendor.category}</p>
-                    <div className="flex items-center gap-4 text-xs text-gray-600">
-                      <div className="flex items-center gap-1">
-                        <MapPin size={12} />
-                        {vendor.city}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Star size={12} className="fill-yellow-400 text-yellow-400" />
-                        {vendor.rating}
-                      </div>
+                    <div className="flex items-center gap-1 text-xs text-gray-600">
+                      <MapPin size={12} />
+                      {vendor.city}
                     </div>
                   </div>
                 </div>
