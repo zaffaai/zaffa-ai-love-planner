@@ -1,7 +1,6 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -40,13 +39,12 @@ const Login = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full flex items-center justify-center">
-              <Heart className="w-6 h-6 text-white fill-current" />
-            </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-rose-500 to-pink-600 bg-clip-text text-transparent">
-              Zaffa AI
-            </h1>
+          <div className="inline-flex flex-col items-center gap-4 mb-4">
+            <img 
+              src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
+              alt="Zaffa AI Logo"
+              className="w-32 h-32 object-contain"
+            />
           </div>
           <p className="text-gray-600">Plan your perfect wedding</p>
         </div>

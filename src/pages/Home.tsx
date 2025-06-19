@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, Search, Calendar, MapPin, Star } from 'lucide-react';
+import { Search, Calendar, MapPin, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header';
 
@@ -10,7 +10,17 @@ const Home = () => {
 
   const quickActions = [
     { icon: Search, label: 'Find Vendors', action: () => navigate('/explore') },
-    { icon: Heart, label: 'Favorites', action: () => navigate('/favorites') },
+    { 
+      icon: () => (
+        <img 
+          src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
+          alt="Favorites"
+          className="w-6 h-6 object-contain"
+        />
+      ), 
+      label: 'Favorites', 
+      action: () => navigate('/favorites') 
+    },
     { icon: Calendar, label: 'To-Do List', action: () => navigate('/todo') },
   ];
 
@@ -40,8 +50,12 @@ const Home = () => {
       <div className="px-4 py-6 max-w-md mx-auto space-y-6">
         {/* Welcome Section */}
         <div className="wedding-card p-6 text-center">
-          <div className="w-16 h-16 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Heart className="w-8 h-8 text-white fill-current" />
+          <div className="flex justify-center mb-4">
+            <img 
+              src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
+              alt="Zaffa AI Logo"
+              className="w-16 h-16 object-contain"
+            />
           </div>
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome to Your Wedding Journey!</h2>
           <p className="text-gray-600 mb-4">Discover amazing vendors and plan your perfect day</p>
