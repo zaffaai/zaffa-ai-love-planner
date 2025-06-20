@@ -7,40 +7,40 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 45 30% 95%;
+    --foreground: 0 0% 15%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 45 30% 98%;
+    --card-foreground: 0 0% 15%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 45 30% 98%;
+    --popover-foreground: 0 0% 15%;
 
-    --primary: 340 82% 52%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 0 85% 35%;
+    --primary-foreground: 45 30% 98%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 45 20% 92%;
+    --secondary-foreground: 0 0% 20%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 45 20% 92%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 30 80% 70%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 0 70% 55%;
+    --accent-foreground: 45 30% 98%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 45 30% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 340 82% 52%;
+    --border: 45 25% 85%;
+    --input: 45 25% 85%;
+    --ring: 0 85% 35%;
 
     --radius: 0.75rem;
 
-    --wedding-blush: 350 47% 95%;
-    --wedding-rose: 340 82% 52%;
-    --wedding-gold: 45 89% 62%;
-    --wedding-cream: 47 100% 97%;
+    --wedding-beige: 45 30% 95%;
+    --wedding-ivory: 45 30% 98%;
+    --wedding-red: 0 85% 35%;
+    --wedding-rose: 0 70% 55%;
   }
 }
 
@@ -51,19 +51,22 @@
 
   body {
     @apply bg-background text-foreground font-sans;
+    background-color: hsl(var(--wedding-beige));
   }
 }
 
 @layer utilities {
   .wedding-gradient {
-    background: linear-gradient(135deg, hsl(var(--wedding-blush)), hsl(var(--wedding-cream)));
+    background: linear-gradient(135deg, hsl(var(--wedding-beige)), hsl(var(--wedding-ivory)));
   }
   
   .wedding-card {
-    @apply bg-white rounded-xl shadow-sm border border-pink-100 transition-all duration-200;
+    @apply bg-card rounded-xl shadow-sm border border-border transition-all duration-200;
+    background-color: hsl(var(--wedding-ivory));
   }
   
   .wedding-card:hover {
-    @apply shadow-md border-pink-200 transform -translate-y-1;
+    @apply shadow-md transform -translate-y-1;
+    border-color: hsl(var(--wedding-rose));
   }
 }

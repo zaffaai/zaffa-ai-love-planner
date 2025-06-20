@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Search, Heart, CheckSquare, User, X, LogOut, Gift } from 'lucide-react';
+import { Home, Search, Heart, CheckSquare, User, X, LogOut, Gift, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -42,24 +42,23 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-50 flex flex-col
         transform transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
-        lg:translate-x-0 lg:relative lg:shadow-none lg:border-r lg:border-pink-100
+        lg:translate-x-0 lg:relative lg:shadow-none lg:border-r lg:border-border
       `}>
         <div className="p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center w-full">
               <img 
-                src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
-                alt="Zaffa AI"
-                className="w-8 h-8 object-contain"
+                src="/lovable-uploads/b612e1f4-7718-472a-8702-9ffa932b7195.png" 
+                alt="Zaffa"
+                className="w-12 h-12 object-contain"
               />
-              <h2 className="text-xl font-bold text-gray-800">Zaffa AI</h2>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={onClose}
-              className="lg:hidden"
+              className="lg:hidden absolute top-0 right-0"
             >
               <X size={20} />
             </Button>
@@ -77,8 +76,8 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                   onClick={() => handleNavigation(item.path)}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
                     isActive 
-                      ? 'bg-rose-50 text-rose-600 border border-rose-200' 
-                      : 'text-gray-600 hover:bg-pink-50 hover:text-rose-500'
+                      ? 'bg-red-50 text-red-700 border border-red-200' 
+                      : 'text-gray-800 hover:bg-red-50 hover:text-red-600'
                   }`}
                 >
                   <Icon size={20} />
@@ -91,7 +90,16 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
             <div className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 cursor-not-allowed">
               <Gift size={20} />
               <span className="font-medium">Wishlist</span>
-              <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 text-xs">
+              <Badge variant="secondary" className="bg-gray-100 text-gray-600 border-gray-200 text-xs">
+                Coming Soon
+              </Badge>
+            </div>
+
+            {/* Nour AI - Coming Soon */}
+            <div className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 cursor-not-allowed">
+              <Bot size={20} />
+              <span className="font-medium">Nour – AI Wedding Planner</span>
+              <Badge variant="secondary" className="bg-gray-100 text-gray-600 border-gray-200 text-xs">
                 Coming Soon
               </Badge>
             </div>
@@ -99,7 +107,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         </div>
 
         {/* Logout at bottom */}
-        <div className="p-6 mt-auto border-t border-pink-100">
+        <div className="p-6 mt-auto border-t border-border">
           <button
             onClick={() => {
               // Handle logout logic here

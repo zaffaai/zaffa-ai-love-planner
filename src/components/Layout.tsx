@@ -16,19 +16,19 @@ const Layout = ({ children }: LayoutProps) => {
 
   if (hideNavigation) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
+      <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50 flex">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50 flex">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
       <div className="flex-1 lg:ml-0">
         {/* Mobile menu button */}
-        <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-pink-100 px-4 py-3">
+        <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-orange-100 px-4 py-3">
           <Button
             variant="ghost"
             size="sm"
