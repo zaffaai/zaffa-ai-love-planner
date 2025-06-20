@@ -1,13 +1,14 @@
-
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Calendar, MapPin, Gift, Heart, Bot, Sparkles } from 'lucide-react';
+import { Search, Calendar, MapPin, Gift, Heart, Bot, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 const Home = () => {
   const navigate = useNavigate();
+  const [showWishlist, setShowWishlist] = useState(true);
+  const [showNour, setShowNour] = useState(true);
 
   const quickActions = [
     { icon: Search, label: 'Find Vendors', action: () => navigate('/explore') },
@@ -52,57 +53,74 @@ const Home = () => {
       <div className="max-w-4xl mx-auto px-6 py-8 space-y-8">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center items-center gap-3 mb-6">
             <img 
               src="/lovable-uploads/b612e1f4-7718-472a-8702-9ffa932b7195.png" 
               alt="Zaffa"
               className="w-24 h-24 object-contain"
             />
+            <span className="text-3xl font-bold text-gray-900">Zaffa AI</span>
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Your Wedding Journey Starts Here</h1>
           <p className="text-gray-700">Discover amazing vendors and plan your perfect day</p>
         </div>
 
-        {/* Nour AI - Coming Soon */}
-        <div className="wedding-card p-8 bg-gradient-to-r from-red-50 to-rose-50 border-red-200">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <Bot className="w-8 h-8 text-red-600" />
-              <h3 className="text-2xl font-semibold text-gray-900">Nour – Your AI Wedding Planner</h3>
-            </div>
-            <Badge variant="secondary" className="bg-red-100 text-red-700 border-red-200 px-3 py-1">
-              Coming Soon
-            </Badge>
-          </div>
-          <p className="text-gray-700 mb-4 text-lg leading-relaxed">
-            Coming Soon: Nour will help you plan your entire wedding and pre-wedding prep — timelines, tasks, and personal recommendations tailored to your journey.
-          </p>
-          <div className="flex items-center gap-2 text-red-600">
-            <Sparkles className="w-4 h-4" />
-            <span className="font-medium">Get ready for intelligent wedding planning assistance!</span>
-          </div>
-        </div>
-
         {/* Wishlist - Coming Soon */}
-        <div className="wedding-card p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <Gift className="w-8 h-8 text-purple-500" />
-              <h3 className="text-2xl font-semibold text-gray-900">Wishlist</h3>
+        {showWishlist && (
+          <div className="wedding-card p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200 relative">
+            <button
+              onClick={() => setShowWishlist(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Gift className="w-8 h-8 text-purple-500" />
+                <h3 className="text-2xl font-semibold text-gray-900">Wishlist</h3>
+              </div>
+              <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 px-3 py-1">
+                Coming Soon
+              </Badge>
             </div>
-            <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 px-3 py-1">
-              Coming Soon
-            </Badge>
+            <p className="text-gray-700 mb-4 text-lg leading-relaxed">
+              Create a wishlist of wedding items you need - shoes, jewelry, accessories, and more. 
+              Share it with friends and family who can mark items as gifted to avoid duplicates.
+            </p>
+            <div className="flex items-center gap-2 text-purple-600">
+              <div className="w-3 h-3 bg-purple-400 rounded-full"></div>
+              <span className="font-medium">Stay tuned for this exciting feature!</span>
+            </div>
           </div>
-          <p className="text-gray-700 mb-4 text-lg leading-relaxed">
-            Create a wishlist of wedding items you need - shoes, jewelry, accessories, and more. 
-            Share it with friends and family who can mark items as gifted to avoid duplicates.
-          </p>
-          <div className="flex items-center gap-2 text-purple-600">
-            <div className="w-3 h-3 bg-purple-400 rounded-full"></div>
-            <span className="font-medium">Stay tuned for this exciting feature!</span>
+        )}
+
+        {/* Nour AI - Coming Soon */}
+        {showNour && (
+          <div className="wedding-card p-8 bg-gradient-to-r from-red-50 to-rose-50 border-red-200 relative">
+            <button
+              onClick={() => setShowNour(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+            >
+              <X size={16} />
+            </button>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Bot className="w-8 h-8 text-red-600" />
+                <h3 className="text-2xl font-semibold text-gray-900">Nour – Your AI Wedding Planner</h3>
+              </div>
+              <Badge variant="secondary" className="bg-red-100 text-red-700 border-red-200 px-3 py-1">
+                Coming Soon
+              </Badge>
+            </div>
+            <p className="text-gray-700 mb-4 text-lg leading-relaxed">
+              Coming Soon: Nour will help you plan your entire wedding and pre-wedding prep — timelines, tasks, and personal recommendations tailored to your journey.
+            </p>
+            <div className="flex items-center gap-2 text-red-600">
+              <Sparkles className="w-4 h-4" />
+              <span className="font-medium">Get ready for intelligent wedding planning assistance!</span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Alexandria Banner */}
         <div className="wedding-card p-6 bg-gradient-to-r from-orange-50 to-red-50 border-red-200">

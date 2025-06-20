@@ -47,12 +47,13 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         <div className="p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center justify-center w-full">
+            <div className="flex items-center gap-3 w-full">
               <img 
                 src="/lovable-uploads/b612e1f4-7718-472a-8702-9ffa932b7195.png" 
                 alt="Zaffa"
                 className="w-12 h-12 object-contain"
               />
+              <span className="text-xl font-bold text-gray-900">Zaffa AI</span>
             </div>
             <Button
               variant="ghost"
@@ -97,7 +98,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
             {/* Nour AI - Coming Soon */}
             <div className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 cursor-not-allowed">
-              <Bot size={20} />
+              <Bot size={24} />
               <span className="font-medium">Nour – AI Wedding Planner</span>
               <Badge variant="secondary" className="bg-gray-100 text-gray-600 border-gray-200 text-xs">
                 Coming Soon
