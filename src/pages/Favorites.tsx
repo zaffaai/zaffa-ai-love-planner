@@ -11,7 +11,23 @@ const Favorites = () => {
   
   const [favorites, setFavorites] = useState([
     {
+      id: 1,
+      name: 'Elegant Events Co.',
+      category: 'Wedding Planner',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop',
+      favoritedDate: '2024-01-10'
+    },
+    {
       id: 2,
+      name: 'Dream Day Planning',
+      category: 'Wedding Planner',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=400&h=250&fit=crop',
+      favoritedDate: '2024-01-18'
+    },
+    {
+      id: 3,
       name: 'Bloom & Blossom',
       category: 'Florist',
       city: 'Alexandria',
@@ -19,12 +35,36 @@ const Favorites = () => {
       favoritedDate: '2024-01-15'
     },
     {
-      id: 1,
-      name: 'Elegant Events Co.',
-      category: 'Wedding Planner',
+      id: 4,
+      name: 'Garden Rose Florals',
+      category: 'Florist',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop',
-      favoritedDate: '2024-01-10'
+      image: 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=400&h=250&fit=crop',
+      favoritedDate: '2024-01-20'
+    },
+    {
+      id: 5,
+      name: 'Perfect Shots Studio',
+      category: 'Photographer',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=250&fit=crop',
+      favoritedDate: '2024-01-12'
+    },
+    {
+      id: 6,
+      name: 'Gourmet Delights',
+      category: 'Caterer',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=400&h=250&fit=crop',
+      favoritedDate: '2024-01-08'
+    },
+    {
+      id: 7,
+      name: 'Alexandria Grand Ballroom',
+      category: 'Venue',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400&h=250&fit=crop',
+      favoritedDate: '2024-01-05'
     }
   ]);
 
@@ -54,7 +94,7 @@ const Favorites = () => {
 
   return (
     <div className="min-h-screen">
-      <div className="max-w-4xl mx-auto px-6 py-8">
+      <div className="max-w-6xl mx-auto px-6 py-8">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">Favorites</h1>
@@ -67,52 +107,52 @@ const Favorites = () => {
           <div className="space-y-8">
             {Object.entries(categorizedFavorites).map(([category, vendors]) => (
               <div key={category}>
-                <h2 className="text-2xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <h2 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
                   <Heart className="w-6 h-6 text-rose-500" />
                   {category}
                 </h2>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {vendors.map((vendor) => (
                     <div key={vendor.id} className="wedding-card overflow-hidden hover:shadow-lg transition-all duration-200">
-                      <div className="flex gap-6 p-6">
+                      <div className="relative">
                         <img
                           src={vendor.image}
                           alt={vendor.name}
-                          className="w-24 h-24 rounded-lg object-cover cursor-pointer hover:opacity-80 transition-opacity"
+                          className="w-full h-48 object-cover cursor-pointer hover:opacity-80 transition-opacity"
                           onClick={() => navigate(`/vendor/${vendor.id}`)}
                         />
-                        
-                        <div className="flex-1 min-w-0">
-                          <div 
-                            className="cursor-pointer"
-                            onClick={() => navigate(`/vendor/${vendor.id}`)}
-                          >
-                            <h3 className="text-xl font-semibold text-gray-800 mb-2 truncate">{vendor.name}</h3>
-                            <p className="text-rose-500 font-medium mb-3">{vendor.category}</p>
-                            
-                            <div className="flex items-center gap-2 text-gray-600 mb-4">
-                              <MapPin size={16} />
-                              {vendor.city}
-                            </div>
-                          </div>
+                      </div>
+                      
+                      <div className="p-6">
+                        <div 
+                          className="cursor-pointer mb-4"
+                          onClick={() => navigate(`/vendor/${vendor.id}`)}
+                        >
+                          <h3 className="text-xl font-semibold text-gray-800 mb-2">{vendor.name}</h3>
+                          <p className="text-rose-500 font-medium mb-3">{vendor.category}</p>
                           
-                          <div className="flex gap-3">
-                            <Button
-                              onClick={() => navigate(`/vendor/${vendor.id}`)}
-                              className="flex-1 bg-rose-500 hover:bg-rose-600 text-white"
-                            >
-                              View Details
-                            </Button>
-                            
-                            <Button
-                              variant="outline"
-                              onClick={() => removeFavorite(vendor.id, vendor.name)}
-                              className="border-red-200 hover:border-red-300 hover:bg-red-50 text-red-600 px-4"
-                            >
-                              <Trash2 size={16} />
-                            </Button>
+                          <div className="flex items-center gap-2 text-gray-600 mb-4">
+                            <MapPin size={16} />
+                            {vendor.city}
                           </div>
+                        </div>
+                        
+                        <div className="flex gap-3">
+                          <Button
+                            onClick={() => navigate(`/vendor/${vendor.id}`)}
+                            className="flex-1 bg-rose-500 hover:bg-rose-600 text-white"
+                          >
+                            View Details
+                          </Button>
+                          
+                          <Button
+                            variant="outline"
+                            onClick={() => removeFavorite(vendor.id, vendor.name)}
+                            className="border-red-200 hover:border-red-300 hover:bg-red-50 text-red-600 px-4"
+                          >
+                            <Trash2 size={16} />
+                          </Button>
                         </div>
                       </div>
                     </div>

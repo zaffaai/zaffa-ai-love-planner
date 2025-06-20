@@ -4,7 +4,7 @@ import { CheckSquare, Plus, Calendar, Trash2, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import Header from '@/components/Header';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 
 interface TodoItem {
@@ -22,6 +22,9 @@ const TodoList = () => {
     { id: 3, title: 'Order wedding invitations', dueDate: '2024-08-01', completed: false },
     { id: 4, title: 'Book caterer', dueDate: '2024-08-10', completed: false },
     { id: 5, title: 'Find wedding dress', dueDate: '2024-08-15', completed: false },
+    { id: 6, title: 'Send save the dates', dueDate: '2024-06-15', completed: true },
+    { id: 7, title: 'Book florist', dueDate: '2024-07-01', completed: true },
+    { id: 8, title: 'Choose wedding cake', dueDate: '2024-08-20', completed: false },
   ]);
   
   const [newTodo, setNewTodo] = useState({ title: '', dueDate: '' });
@@ -75,7 +78,9 @@ const TodoList = () => {
     }
   };
 
-  const completedCount = todos.filter(todo => todo.completed).length;
+  const upcomingTodos = todos.filter(todo => !todo.completed);
+  const completedTodos = todos.filter(todo => todo.completed);
+  const completedCount = completedTodos.length;
   const totalCount = todos.length;
 
   const formatDate = (dateString: string) => {
@@ -94,16 +99,70 @@ const TodoList = () => {
     return due < today;
   };
 
+  const renderTodoItems = (todoList: TodoItem[]) => (
+    <div className="space-y-3">
+      {todoList.map((todo) => (
+        <div 
+          key={todo.id} 
+          className={`wedding-card p-4 ${todo.completed ? 'opacity-75 bg-gray-50' : ''}`}
+        >
+          <div className="flex items-start gap-3">
+            <button
+              onClick={() => toggleTodo(todo.id)}
+              className={`mt-1 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                todo.completed
+                  ? 'bg-rose-500 border-rose-500 text-white'
+                  : 'border-gray-300 hover:border-rose-400'
+              }`}
+            >
+              {todo.completed && <Check size={14} />}
+            </button>
+            
+            <div className="flex-1 min-w-0">
+              <h3 className={`font-medium ${
+                todo.completed 
+                  ? 'text-gray-500 line-through' 
+                  : 'text-gray-800'
+              }`}>
+                {todo.title}
+              </h3>
+              
+              <div className="flex items-center gap-2 mt-1">
+                <Calendar size={14} className="text-gray-400" />
+                <span className={`text-sm ${
+                  isOverdue(todo.dueDate, todo.completed)
+                    ? 'text-red-500 font-medium'
+                    : 'text-gray-600'
+                }`}>
+                  {formatDate(todo.dueDate)}
+                  {isOverdue(todo.dueDate, todo.completed) && ' (Overdue)'}
+                </span>
+              </div>
+            </div>
+            
+            <button
+              onClick={() => deleteTodo(todo.id)}
+              className="p-2 -mr-2 text-gray-400 hover:text-red-500 transition-colors"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
-      <Header 
-        title="Wedding To-Do List" 
-        rightElement={
+    <div className="min-h-screen">
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold text-gray-800">Wedding To-Do List</h1>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" className="bg-rose-500 hover:bg-rose-600 text-white">
+              <Button className="bg-rose-500 hover:bg-rose-600 text-white">
                 <Plus size={16} className="mr-1" />
-                Add
+                Add Task
               </Button>
             </DialogTrigger>
             <DialogContent className="mx-4 rounded-xl">
@@ -144,10 +203,8 @@ const TodoList = () => {
               </div>
             </DialogContent>
           </Dialog>
-        }
-      />
-      
-      <div className="px-4 py-6 max-w-md mx-auto">
+        </div>
+        
         {/* Progress Card */}
         <div className="wedding-card p-6 mb-6">
           <div className="flex items-center gap-3 mb-4">
@@ -173,69 +230,49 @@ const TodoList = () => {
           </p>
         </div>
 
-        {/* Todo Items */}
-        {todos.length > 0 ? (
-          <div className="space-y-3">
-            {todos.map((todo) => (
-              <div 
-                key={todo.id} 
-                className={`wedding-card p-4 ${todo.completed ? 'opacity-75 bg-gray-50' : ''}`}
-              >
-                <div className="flex items-start gap-3">
-                  <button
-                    onClick={() => toggleTodo(todo.id)}
-                    className={`mt-1 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-                      todo.completed
-                        ? 'bg-rose-500 border-rose-500 text-white'
-                        : 'border-gray-300 hover:border-rose-400'
-                    }`}
-                  >
-                    {todo.completed && <Check size={14} />}
-                  </button>
-                  
-                  <div className="flex-1 min-w-0">
-                    <h3 className={`font-medium ${
-                      todo.completed 
-                        ? 'text-gray-500 line-through' 
-                        : 'text-gray-800'
-                    }`}>
-                      {todo.title}
-                    </h3>
-                    
-                    <div className="flex items-center gap-2 mt-1">
-                      <Calendar size={14} className="text-gray-400" />
-                      <span className={`text-sm ${
-                        isOverdue(todo.dueDate, todo.completed)
-                          ? 'text-red-500 font-medium'
-                          : 'text-gray-600'
-                      }`}>
-                        {formatDate(todo.dueDate)}
-                        {isOverdue(todo.dueDate, todo.completed) && ' (Overdue)'}
-                      </span>
-                    </div>
-                  </div>
-                  
-                  <button
-                    onClick={() => deleteTodo(todo.id)}
-                    className="p-2 -mr-2 text-gray-400 hover:text-red-500 transition-colors"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+        {/* Tabs for Upcoming/Completed */}
+        <Tabs defaultValue="upcoming" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="upcoming" className="text-base">
+              Upcoming ({upcomingTodos.length})
+            </TabsTrigger>
+            <TabsTrigger value="completed" className="text-base">
+              Completed ({completedTodos.length})
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="upcoming">
+            {upcomingTodos.length > 0 ? (
+              renderTodoItems(upcomingTodos)
+            ) : (
+              <div className="text-center py-16">
+                <div className="w-24 h-24 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <CheckSquare className="w-12 h-12 text-rose-300" />
                 </div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">All caught up!</h3>
+                <p className="text-gray-600 mb-6">
+                  You have no upcoming tasks. Great job!
+                </p>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16">
-            <div className="w-24 h-24 bg-rose-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckSquare className="w-12 h-12 text-rose-300" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-800 mb-2">No tasks yet</h3>
-            <p className="text-gray-600 mb-6">
-              Add your first wedding planning task to get started!
-            </p>
-          </div>
-        )}
+            )}
+          </TabsContent>
+          
+          <TabsContent value="completed">
+            {completedTodos.length > 0 ? (
+              renderTodoItems(completedTodos)
+            ) : (
+              <div className="text-center py-16">
+                <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <CheckSquare className="w-12 h-12 text-gray-300" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">No completed tasks yet</h3>
+                <p className="text-gray-600 mb-6">
+                  Complete some tasks to see them here!
+                </p>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

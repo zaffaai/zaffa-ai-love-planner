@@ -1,26 +1,17 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Calendar, MapPin, Gift } from 'lucide-react';
+import { Search, Calendar, MapPin, Gift, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 const Home = () => {
   const navigate = useNavigate();
 
   const quickActions = [
     { icon: Search, label: 'Find Vendors', action: () => navigate('/explore') },
-    { 
-      icon: () => (
-        <img 
-          src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
-          alt="Favorites"
-          className="w-6 h-6 object-contain"
-        />
-      ), 
-      label: 'Favorites', 
-      action: () => navigate('/favorites') 
-    },
+    { icon: Heart, label: 'Favorites', action: () => navigate('/favorites') },
     { icon: Calendar, label: 'To-Do List', action: () => navigate('/todo') },
   ];
 
@@ -30,16 +21,31 @@ const Home = () => {
       name: 'Elegant Events Co.',
       category: 'Wedding Planner',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop'
+      image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop',
+      isFavorite: false
     },
     {
       id: 2,
       name: 'Bloom & Blossom',
       category: 'Florist',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&h=250&fit=crop'
+      image: 'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&h=250&fit=crop',
+      isFavorite: true
+    },
+    {
+      id: 3,
+      name: 'Perfect Shots Studio',
+      category: 'Photographer',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=250&fit=crop',
+      isFavorite: false
     }
   ];
+
+  const toggleFavorite = (vendorId: number) => {
+    // Handle favorite toggle logic here
+    console.log('Toggle favorite for vendor:', vendorId);
+  };
 
   return (
     <div className="min-h-screen">
@@ -57,6 +63,27 @@ const Home = () => {
             <p className="text-gray-700 text-center">
               Currently available in Alexandria — more cities coming soon
             </p>
+          </div>
+        </div>
+
+        {/* Wishlist - Coming Soon (moved to top) */}
+        <div className="wedding-card p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <Gift className="w-8 h-8 text-purple-500" />
+              <h3 className="text-2xl font-semibold text-gray-800">Wishlist</h3>
+            </div>
+            <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 px-3 py-1">
+              Coming Soon
+            </Badge>
+          </div>
+          <p className="text-gray-600 mb-4 text-lg leading-relaxed">
+            Create a wishlist of wedding items you need - shoes, jewelry, accessories, and more. 
+            Share it with friends and family who can mark items as gifted to avoid duplicates.
+          </p>
+          <div className="flex items-center gap-2 text-purple-600">
+            <div className="w-3 h-3 bg-purple-400 rounded-full"></div>
+            <span className="font-medium">Stay tuned for this exciting feature!</span>
           </div>
         </div>
 
@@ -98,28 +125,7 @@ const Home = () => {
           })}
         </div>
 
-        {/* Coming Soon - Bridal Wishlist */}
-        <div className="wedding-card p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <Gift className="w-8 h-8 text-purple-500" />
-              <h3 className="text-2xl font-semibold text-gray-800">Bridal Wishlist</h3>
-            </div>
-            <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 px-3 py-1">
-              Coming Soon
-            </Badge>
-          </div>
-          <p className="text-gray-600 mb-4 text-lg leading-relaxed">
-            Create a wishlist of wedding items you need - shoes, jewelry, accessories, and more. 
-            Share it with friends and family who can mark items as gifted to avoid duplicates.
-          </p>
-          <div className="flex items-center gap-2 text-purple-600">
-            <div className="w-3 h-3 bg-purple-400 rounded-full"></div>
-            <span className="font-medium">Stay tuned for this exciting feature!</span>
-          </div>
-        </div>
-
-        {/* Featured Vendors */}
+        {/* Featured Vendors - Horizontal Carousel */}
         <div>
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-2xl font-semibold text-gray-800">Featured Vendors</h3>
@@ -132,31 +138,50 @@ const Home = () => {
             </Button>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {featuredVendors.map((vendor) => (
-              <div 
-                key={vendor.id}
-                onClick={() => navigate(`/vendor/${vendor.id}`)}
-                className="wedding-card p-6 cursor-pointer hover:shadow-lg transition-all duration-200"
-              >
-                <div className="flex gap-6">
-                  <img
-                    src={vendor.image}
-                    alt={vendor.name}
-                    className="w-24 h-24 rounded-lg object-cover"
-                  />
-                  <div className="flex-1">
-                    <h4 className="text-xl font-semibold text-gray-800 mb-2">{vendor.name}</h4>
-                    <p className="text-rose-500 font-medium mb-2">{vendor.category}</p>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <MapPin size={16} />
-                      {vendor.city}
+          <Carousel className="w-full">
+            <CarouselContent>
+              {featuredVendors.map((vendor) => (
+                <CarouselItem key={vendor.id} className="md:basis-1/2 lg:basis-1/3">
+                  <div className="wedding-card overflow-hidden hover:shadow-lg transition-all duration-200 relative">
+                    <div className="relative">
+                      <img
+                        src={vendor.image}
+                        alt={vendor.name}
+                        className="w-full h-48 object-cover cursor-pointer"
+                        onClick={() => navigate(`/vendor/${vendor.id}`)}
+                      />
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(vendor.id);
+                        }}
+                        className="absolute top-3 right-3 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
+                      >
+                        <Heart 
+                          size={18} 
+                          className={`${vendor.isFavorite ? 'text-rose-500 fill-current' : 'text-gray-400'}`} 
+                        />
+                      </button>
+                    </div>
+                    
+                    <div 
+                      className="p-6 cursor-pointer"
+                      onClick={() => navigate(`/vendor/${vendor.id}`)}
+                    >
+                      <h4 className="text-xl font-semibold text-gray-800 mb-2">{vendor.name}</h4>
+                      <p className="text-rose-500 font-medium mb-2">{vendor.category}</p>
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <MapPin size={16} />
+                        {vendor.city}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+          </Carousel>
         </div>
 
         {/* Planning Tip */}

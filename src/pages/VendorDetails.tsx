@@ -33,7 +33,11 @@ const VendorDetails = () => {
       'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=600&h=400&fit=crop',
       'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=600&h=400&fit=crop',
       'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&h=400&fit=crop',
-      'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&h=400&fit=crop'
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1582562124811-c09040d0a901?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&h=400&fit=crop'
     ]
   };
 
@@ -59,6 +63,9 @@ const VendorDetails = () => {
   const previousImage = () => {
     setCurrentImageIndex((prev) => (prev - 1 + vendor.images.length) % vendor.images.length);
   };
+
+  const displayImages = vendor.images.slice(0, 6);
+  const remainingImagesCount = vendor.images.length - 6;
 
   return (
     <div className="min-h-screen">
@@ -113,14 +120,27 @@ const VendorDetails = () => {
             <h3 className="text-2xl font-semibold text-gray-800 mb-6">Gallery</h3>
             
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {vendor.images.map((image, index) => (
-                <img
-                  key={index}
-                  src={image}
-                  alt={`${vendor.name} gallery ${index + 1}`}
-                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity shadow-sm"
-                  onClick={() => openLightbox(index)}
-                />
+              {displayImages.map((image, index) => (
+                <div key={index} className="relative">
+                  <img
+                    src={image}
+                    alt={`${vendor.name} gallery ${index + 1}`}
+                    className={`w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity shadow-sm ${
+                      index === 5 && remainingImagesCount > 0 ? 'filter blur-sm' : ''
+                    }`}
+                    onClick={() => openLightbox(index)}
+                  />
+                  {index === 5 && remainingImagesCount > 0 && (
+                    <div 
+                      className="absolute inset-0 bg-black/40 rounded-lg flex items-center justify-center cursor-pointer"
+                      onClick={() => openLightbox(index)}
+                    >
+                      <span className="text-white text-2xl font-bold">
+                        +{remainingImagesCount}
+                      </span>
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           </div>

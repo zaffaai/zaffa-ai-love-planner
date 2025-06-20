@@ -1,9 +1,10 @@
 
 import React, { useState } from 'react';
-import { User, Heart, Settings, CheckSquare } from 'lucide-react';
+import { User, Heart, CheckSquare, Calendar, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useNavigate } from 'react-router-dom';
 import AvatarSelector from '@/components/AvatarSelector';
 
@@ -19,8 +20,21 @@ const Profile = () => {
   });
 
   // Mock data - in a real app, this would come from state management
-  const favoriteVendorsCount = 2; // This should match Favorites page
-  const completedTasksCount = 8; // This should match TodoList page
+  const favoriteVendorsCount = 7; // This should match Favorites page
+  const completedTasksCount = 3; // This should match TodoList page completed tasks
+
+  const roleOptions = [
+    'Bride',
+    'Groom', 
+    'Best Man',
+    'Bridesmaid',
+    'Maid of Honor',
+    'Usher',
+    'Planner',
+    'Family Friend',
+    'Friend',
+    'Family Member'
+  ];
 
   const handleSave = () => {
     setIsEditing(false);
@@ -51,8 +65,7 @@ const Profile = () => {
             onClick={() => setIsEditing(!isEditing)}
             className="text-rose-500 hover:text-rose-600 hover:bg-rose-50"
           >
-            <Settings size={20} />
-            <span className="ml-2">Edit</span>
+            <Pencil size={20} />
           </Button>
         </div>
         
@@ -93,23 +106,32 @@ const Profile = () => {
                 
                 <div>
                   <Label htmlFor="role">Role</Label>
-                  <Input
-                    id="role"
-                    value={userInfo.role}
-                    onChange={(e) => setUserInfo({...userInfo, role: e.target.value})}
-                    className="mt-1"
-                  />
+                  <Select value={userInfo.role} onValueChange={(value) => setUserInfo({...userInfo, role: value})}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roleOptions.map((role) => (
+                        <SelectItem key={role} value={role}>
+                          {role}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 
                 <div>
                   <Label htmlFor="weddingDate">Wedding Date</Label>
-                  <Input
-                    id="weddingDate"
-                    type="date"
-                    value={userInfo.weddingDate}
-                    onChange={(e) => setUserInfo({...userInfo, weddingDate: e.target.value})}
-                    className="mt-1"
-                  />
+                  <div className="relative mt-1">
+                    <Input
+                      id="weddingDate"
+                      type="date"
+                      value={userInfo.weddingDate}
+                      onChange={(e) => setUserInfo({...userInfo, weddingDate: e.target.value})}
+                      className="pr-10"
+                    />
+                    <Calendar size={16} className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  </div>
                 </div>
                 
                 <Button onClick={handleSave} className="bg-rose-500 hover:bg-rose-600 text-white w-full">
@@ -160,7 +182,7 @@ const Profile = () => {
             </button>
             
             <button
-              onClick={() => navigate('/todo')}
+              onClick={() => navigate('/todo?tab=completed')}
               className="wedding-card p-6 text-center hover:shadow-lg transition-all duration-200"
             >
               <div className="text-3xl font-bold text-rose-500 mb-2">{completedTasksCount}</div>

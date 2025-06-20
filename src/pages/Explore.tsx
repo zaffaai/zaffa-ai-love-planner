@@ -12,7 +12,7 @@ const Explore = () => {
 
   const categories = ['All', 'Wedding Planner', 'Photographer', 'Florist', 'Caterer', 'DJ', 'Venue'];
 
-  const vendors = [
+  const [vendors, setVendors] = useState([
     {
       id: 1,
       name: 'Elegant Events Co.',
@@ -45,7 +45,15 @@ const Explore = () => {
       image: 'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=400&h=250&fit=crop',
       isFavorite: false
     }
-  ];
+  ]);
+
+  const toggleFavorite = (vendorId: number) => {
+    setVendors(vendors.map(vendor => 
+      vendor.id === vendorId 
+        ? { ...vendor, isFavorite: !vendor.isFavorite }
+        : vendor
+    ));
+  };
 
   const filteredVendors = vendors.filter(vendor => {
     const matchesSearch = vendor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -134,7 +142,7 @@ const Explore = () => {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        // Toggle favorite functionality would go here
+                        toggleFavorite(vendor.id);
                       }}
                       className="absolute top-3 right-3 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
                     >
