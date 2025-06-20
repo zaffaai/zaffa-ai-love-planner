@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Filter, MapPin, Heart } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import Header from '@/components/Header';
 
 const Explore = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,111 +56,117 @@ const Explore = () => {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
-      <Header title="Explore Vendors" />
-      
-      <div className="px-4 py-6 max-w-md mx-auto space-y-6">
+    <div className="min-h-screen">
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Explore Vendors</h1>
+          <p className="text-gray-600 text-lg">Discover amazing wedding vendors in your area</p>
+        </div>
+
         {/* Alexandria Banner */}
-        <div className="wedding-card p-4 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
+        <div className="wedding-card p-6 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200 mb-8">
           <div className="flex items-center justify-center gap-2">
-            <MapPin size={16} className="text-rose-500" />
-            <p className="text-sm text-gray-700 text-center">
+            <MapPin size={20} className="text-rose-500" />
+            <p className="text-gray-700 text-center text-lg">
               Currently available in Alexandria — more cities coming soon
             </p>
           </div>
         </div>
 
-        {/* Search Bar */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-          <Input
-            type="text"
-            placeholder="Search vendors..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 border-pink-200 focus:border-rose-400 focus:ring-rose-400"
-          />
-        </div>
+        <div className="space-y-8">
+          {/* Search and Filters */}
+          <div className="wedding-card p-6">
+            {/* Search Bar */}
+            <div className="relative mb-6">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <Input
+                type="text"
+                placeholder="Search vendors..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 border-pink-200 focus:border-rose-400 focus:ring-rose-400 text-lg py-3"
+              />
+            </div>
 
-        {/* Filters */}
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`whitespace-nowrap ${
-                    selectedCategory === category
-                      ? 'bg-rose-500 hover:bg-rose-600 text-white'
-                      : 'border-pink-200 hover:border-rose-300 hover:bg-rose-50'
-                  }`}
+            {/* Filters */}
+            <div>
+              <label className="block text-lg font-medium text-gray-700 mb-4">Category</label>
+              <div className="flex flex-wrap gap-3">
+                {categories.map((category) => (
+                  <Button
+                    key={category}
+                    variant={selectedCategory === category ? "default" : "outline"}
+                    onClick={() => setSelectedCategory(category)}
+                    className={`${
+                      selectedCategory === category
+                        ? 'bg-rose-500 hover:bg-rose-600 text-white'
+                        : 'border-pink-200 hover:border-rose-300 hover:bg-rose-50'
+                    } px-4 py-2`}
+                  >
+                    {category}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Results Count */}
+          <div className="text-lg text-gray-600">
+            Found {filteredVendors.length} vendor{filteredVendors.length !== 1 ? 's' : ''}
+          </div>
+
+          {/* Vendor Cards */}
+          {filteredVendors.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredVendors.map((vendor) => (
+                <div 
+                  key={vendor.id}
+                  className="wedding-card overflow-hidden cursor-pointer hover:shadow-lg transition-all duration-200"
+                  onClick={() => navigate(`/vendor/${vendor.id}`)}
                 >
-                  {category}
-                </Button>
+                  <div className="relative">
+                    <img
+                      src={vendor.image}
+                      alt={vendor.name}
+                      className="w-full h-48 object-cover"
+                    />
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Toggle favorite functionality would go here
+                      }}
+                      className="absolute top-3 right-3 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
+                    >
+                      <Heart 
+                        size={18} 
+                        className={`${vendor.isFavorite ? 'text-rose-500 fill-current' : 'text-gray-400'}`} 
+                      />
+                    </button>
+                  </div>
+                  
+                  <div className="p-6">
+                    <h3 className="text-xl font-semibold text-gray-800 mb-2">{vendor.name}</h3>
+                    <p className="text-rose-500 font-medium mb-3">{vendor.category}</p>
+                    
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <MapPin size={16} />
+                      {vendor.city}
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* Results Count */}
-        <div className="text-sm text-gray-600">
-          Found {filteredVendors.length} vendor{filteredVendors.length !== 1 ? 's' : ''}
-        </div>
-
-        {/* Vendor Cards */}
-        <div className="space-y-4">
-          {filteredVendors.map((vendor) => (
-            <div 
-              key={vendor.id}
-              className="wedding-card overflow-hidden cursor-pointer"
-              onClick={() => navigate(`/vendor/${vendor.id}`)}
-            >
-              <div className="relative">
-                <img
-                  src={vendor.image}
-                  alt={vendor.name}
-                  className="w-full h-48 object-cover"
-                />
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    // Toggle favorite functionality would go here
-                  }}
-                  className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
-                >
-                  <Heart 
-                    size={16} 
-                    className={`${vendor.isFavorite ? 'text-rose-500 fill-current' : 'text-gray-400'}`} 
-                  />
-                </button>
+          ) : (
+            <div className="text-center py-16">
+              <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Search className="w-12 h-12 text-gray-400" />
               </div>
-              
-              <div className="p-4">
-                <h3 className="font-semibold text-gray-800 mb-1">{vendor.name}</h3>
-                <p className="text-sm text-rose-500 mb-2">{vendor.category}</p>
-                
-                <div className="flex items-center gap-1 text-sm text-gray-600">
-                  <MapPin size={14} />
-                  {vendor.city}
-                </div>
-              </div>
+              <h3 className="text-2xl font-semibold text-gray-800 mb-4">No vendors found</h3>
+              <p className="text-gray-600 text-lg">Try adjusting your search criteria</p>
             </div>
-          ))}
+          )}
         </div>
-
-        {filteredVendors.length === 0 && (
-          <div className="text-center py-12">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Search className="w-8 h-8 text-gray-400" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-2">No vendors found</h3>
-            <p className="text-gray-600">Try adjusting your search criteria</p>
-          </div>
-        )}
       </div>
     </div>
   );

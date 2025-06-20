@@ -1,22 +1,48 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import BottomNavigation from './BottomNavigation';
+import { Menu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Sidebar from './Sidebar';
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 const Layout = ({ children }: LayoutProps) => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const hideNavigation = location.pathname === '/login' || location.pathname === '/signup';
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
-      <main className={`${hideNavigation ? 'pb-0' : 'pb-20'}`}>
+  if (hideNavigation) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
         {children}
-      </main>
-      {!hideNavigation && <BottomNavigation />}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50 flex">
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      
+      <div className="flex-1 lg:ml-0">
+        {/* Mobile menu button */}
+        <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-pink-100 px-4 py-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSidebarOpen(true)}
+            className="text-gray-600"
+          >
+            <Menu size={20} />
+          </Button>
+        </div>
+        
+        <main className="w-full">
+          {children}
+        </main>
+      </div>
     </div>
   );
 };

@@ -1,14 +1,18 @@
 
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Heart, MapPin, Phone, Globe, Instagram, Facebook } from 'lucide-react';
+import { Heart, MapPin, Phone, Globe, Instagram, Facebook, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Header from '@/components/Header';
+import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import ImageLightbox from '@/components/ImageLightbox';
 
 const VendorDetails = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [isFavorite, setIsFavorite] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { toast } = useToast();
 
   // Mock vendor data - in a real app, this would be fetched based on the ID
@@ -22,11 +26,14 @@ const VendorDetails = () => {
     instagram: '@elegantevents',
     facebook: 'eleganteventsco',
     description: 'We specialize in creating unforgettable wedding experiences that reflect your unique love story. With over 10 years of experience, we handle every detail so you can focus on enjoying your special day.',
+    profileImage: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=400&fit=crop',
     images: [
-      'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=300&fit=crop',
-      'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=400&h=300&fit=crop'
+      'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&h=400&fit=crop'
     ]
   };
 
@@ -40,114 +47,146 @@ const VendorDetails = () => {
     });
   };
 
+  const openLightbox = (index: number) => {
+    setCurrentImageIndex(index);
+    setLightboxOpen(true);
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % vendor.images.length);
+  };
+
+  const previousImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + vendor.images.length) % vendor.images.length);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
-      <Header 
-        title={vendor.name} 
-        showBack 
-        rightElement={
+    <div className="min-h-screen">
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate(-1)}
+              className="p-2 rounded-full hover:bg-pink-50 transition-colors"
+            >
+              <ArrowLeft size={24} className="text-gray-600" />
+            </button>
+            <h1 className="text-3xl font-bold text-gray-800">{vendor.name}</h1>
+          </div>
+          
           <button
             onClick={toggleFavorite}
-            className="p-2 rounded-full hover:bg-pink-50 transition-colors"
+            className="p-3 rounded-full hover:bg-pink-50 transition-colors"
           >
             <Heart 
-              size={24} 
+              size={28} 
               className={`${isFavorite ? 'text-rose-500 fill-current' : 'text-gray-400'}`} 
             />
           </button>
-        }
-      />
-      
-      <div className="max-w-md mx-auto">
-        {/* Image Gallery */}
-        <div className="grid grid-cols-2 gap-1">
-          {vendor.images.map((image, index) => (
-            <img
-              key={index}
-              src={image}
-              alt={`${vendor.name} ${index + 1}`}
-              className={`object-cover ${index === 0 ? 'col-span-2 h-64' : 'h-32'}`}
-            />
-          ))}
         </div>
 
-        <div className="px-4 py-6 space-y-6">
-          {/* Basic Info */}
-          <div className="wedding-card p-6">
-            <div className="mb-4">
-              <h1 className="text-2xl font-bold text-gray-800 mb-1">{vendor.name}</h1>
-              <p className="text-rose-500 font-medium mb-2">{vendor.category}</p>
-              <div className="flex items-center gap-2 text-gray-600">
-                <MapPin size={16} />
-                <span>{vendor.city}</span>
-              </div>
-            </div>
+        <div className="space-y-8">
+          {/* Profile Image */}
+          <div className="text-center">
+            <img
+              src={vendor.profileImage}
+              alt={`${vendor.name} profile`}
+              className="w-48 h-48 rounded-full object-cover mx-auto cursor-pointer hover:opacity-80 transition-opacity shadow-lg"
+              onClick={() => openLightbox(0)}
+            />
+          </div>
 
-            <p className="text-gray-700 leading-relaxed">{vendor.description}</p>
+          {/* Basic Info */}
+          <div className="wedding-card p-8 text-center">
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">{vendor.name}</h2>
+            <p className="text-rose-500 font-medium text-xl mb-4">{vendor.category}</p>
+            <div className="flex items-center justify-center gap-2 text-gray-600 mb-6">
+              <MapPin size={20} />
+              <span className="text-lg">{vendor.city}</span>
+            </div>
+            <p className="text-gray-700 leading-relaxed text-lg max-w-2xl mx-auto">{vendor.description}</p>
+          </div>
+
+          {/* Gallery */}
+          <div className="wedding-card p-8">
+            <h3 className="text-2xl font-semibold text-gray-800 mb-6">Gallery</h3>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {vendor.images.map((image, index) => (
+                <img
+                  key={index}
+                  src={image}
+                  alt={`${vendor.name} gallery ${index + 1}`}
+                  className="w-full h-48 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity shadow-sm"
+                  onClick={() => openLightbox(index)}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Contact Information */}
-          <div className="wedding-card p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Contact Information</h3>
+          <div className="wedding-card p-8">
+            <h3 className="text-2xl font-semibold text-gray-800 mb-6">Contact Information</h3>
             
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Phone size={18} className="text-rose-500" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Phone size={20} className="text-rose-500" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">Phone</p>
-                  <a href={`tel:${vendor.phone}`} className="text-rose-500 hover:text-rose-600">
+                  <p className="font-medium text-gray-800 text-lg">Phone</p>
+                  <a href={`tel:${vendor.phone}`} className="text-rose-500 hover:text-rose-600 text-lg">
                     {vendor.phone}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Globe size={18} className="text-rose-500" />
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Globe size={20} className="text-rose-500" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">Website</p>
+                  <p className="font-medium text-gray-800 text-lg">Website</p>
                   <a 
                     href={`https://${vendor.website}`} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-rose-500 hover:text-rose-600"
+                    className="text-rose-500 hover:text-rose-600 text-lg"
                   >
                     {vendor.website}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Instagram size={18} className="text-rose-500" />
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Instagram size={20} className="text-rose-500" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">Instagram</p>
+                  <p className="font-medium text-gray-800 text-lg">Instagram</p>
                   <a 
                     href={`https://instagram.com/${vendor.instagram.replace('@', '')}`}
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-rose-500 hover:text-rose-600"
+                    className="text-rose-500 hover:text-rose-600 text-lg"
                   >
                     {vendor.instagram}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Facebook size={18} className="text-rose-500" />
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Facebook size={20} className="text-rose-500" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">Facebook</p>
+                  <p className="font-medium text-gray-800 text-lg">Facebook</p>
                   <a 
                     href={`https://facebook.com/${vendor.facebook}`}
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-rose-500 hover:text-rose-600"
+                    className="text-rose-500 hover:text-rose-600 text-lg"
                   >
                     {vendor.facebook}
                   </a>
@@ -156,31 +195,33 @@ const VendorDetails = () => {
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3">
+          {/* Action Button */}
+          <div className="flex justify-center">
             <Button
               onClick={toggleFavorite}
               variant={isFavorite ? "default" : "outline"}
-              className={`flex-1 ${
+              className={`px-8 py-3 text-lg ${
                 isFavorite 
                   ? 'bg-rose-500 hover:bg-rose-600 text-white' 
                   : 'border-rose-200 hover:border-rose-300 hover:bg-rose-50 text-rose-600'
               }`}
             >
-              <Heart size={18} className={`mr-2 ${isFavorite ? 'fill-current' : ''}`} />
+              <Heart size={20} className={`mr-2 ${isFavorite ? 'fill-current' : ''}`} />
               {isFavorite ? 'Favorited' : 'Add to Favorites'}
-            </Button>
-            
-            <Button
-              onClick={() => window.open(`tel:${vendor.phone}`, '_self')}
-              className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8"
-            >
-              <Phone size={18} className="mr-2" />
-              Call
             </Button>
           </div>
         </div>
       </div>
+
+      {/* Image Lightbox */}
+      <ImageLightbox
+        images={vendor.images}
+        currentIndex={currentImageIndex}
+        isOpen={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        onNext={nextImage}
+        onPrevious={previousImage}
+      />
     </div>
   );
 };

@@ -1,10 +1,9 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Calendar, MapPin, Star, Gift } from 'lucide-react';
+import { Search, Calendar, MapPin, Gift } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import Header from '@/components/Header';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -43,83 +42,87 @@ const Home = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-50">
-      <Header title="Zaffa AI" />
-      
-      <div className="px-4 py-6 max-w-md mx-auto space-y-6">
+    <div className="min-h-screen">
+      <div className="max-w-4xl mx-auto px-6 py-8 space-y-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome to Zaffa AI</h1>
+          <p className="text-gray-600">Your AI-powered wedding planning companion</p>
+        </div>
+
         {/* Alexandria Banner */}
-        <div className="wedding-card p-4 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
+        <div className="wedding-card p-6 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
           <div className="flex items-center justify-center gap-2">
-            <MapPin size={16} className="text-rose-500" />
-            <p className="text-sm text-gray-700 text-center">
+            <MapPin size={20} className="text-rose-500" />
+            <p className="text-gray-700 text-center">
               Currently available in Alexandria — more cities coming soon
             </p>
           </div>
         </div>
 
         {/* Welcome Section */}
-        <div className="wedding-card p-6 text-center">
-          <div className="flex justify-center mb-4">
+        <div className="wedding-card p-8 text-center">
+          <div className="flex justify-center mb-6">
             <img 
               src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
               alt="Zaffa AI Logo"
-              className="w-16 h-16 object-contain"
+              className="w-20 h-20 object-contain"
             />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome to Your Wedding Journey!</h2>
-          <p className="text-gray-600 mb-4">Discover amazing vendors and plan your perfect day</p>
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">Welcome to Your Wedding Journey!</h2>
+          <p className="text-gray-600 mb-6 max-w-md mx-auto">Discover amazing vendors and plan your perfect day with our AI-powered platform</p>
           <Button 
             onClick={() => navigate('/explore')}
-            className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8"
+            className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white px-8 py-3 text-lg"
           >
             Start Exploring
           </Button>
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {quickActions.map((action, index) => {
             const Icon = action.icon;
             return (
               <button
                 key={index}
                 onClick={action.action}
-                className="wedding-card p-4 flex flex-col items-center gap-2 hover:shadow-md transition-all"
+                className="wedding-card p-6 flex flex-col items-center gap-4 hover:shadow-lg transition-all duration-200"
               >
-                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Icon className="w-6 h-6 text-rose-500" />
+                <div className="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center">
+                  <Icon className="w-8 h-8 text-rose-500" />
                 </div>
-                <span className="text-sm font-medium text-gray-700">{action.label}</span>
+                <span className="text-lg font-medium text-gray-700">{action.label}</span>
               </button>
             );
           })}
         </div>
 
         {/* Coming Soon - Bridal Wishlist */}
-        <div className="wedding-card p-6 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Gift className="w-6 h-6 text-purple-500" />
-              <h3 className="text-lg font-semibold text-gray-800">Bridal Wishlist</h3>
+        <div className="wedding-card p-8 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <Gift className="w-8 h-8 text-purple-500" />
+              <h3 className="text-2xl font-semibold text-gray-800">Bridal Wishlist</h3>
             </div>
-            <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200">
+            <Badge variant="secondary" className="bg-purple-100 text-purple-700 border-purple-200 px-3 py-1">
               Coming Soon
             </Badge>
           </div>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-gray-600 mb-4 text-lg leading-relaxed">
             Create a wishlist of wedding items you need - shoes, jewelry, accessories, and more. 
             Share it with friends and family who can mark items as gifted to avoid duplicates.
           </p>
-          <div className="flex items-center gap-2 text-xs text-purple-600">
-            <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
-            <span>Stay tuned for this exciting feature!</span>
+          <div className="flex items-center gap-2 text-purple-600">
+            <div className="w-3 h-3 bg-purple-400 rounded-full"></div>
+            <span className="font-medium">Stay tuned for this exciting feature!</span>
           </div>
         </div>
 
         {/* Featured Vendors */}
         <div>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">Featured Vendors</h3>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-2xl font-semibold text-gray-800">Featured Vendors</h3>
             <Button 
               variant="ghost" 
               onClick={() => navigate('/explore')}
@@ -129,24 +132,24 @@ const Home = () => {
             </Button>
           </div>
           
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {featuredVendors.map((vendor) => (
               <div 
                 key={vendor.id}
                 onClick={() => navigate(`/vendor/${vendor.id}`)}
-                className="wedding-card p-4 cursor-pointer"
+                className="wedding-card p-6 cursor-pointer hover:shadow-lg transition-all duration-200"
               >
-                <div className="flex gap-4">
+                <div className="flex gap-6">
                   <img
                     src={vendor.image}
                     alt={vendor.name}
-                    className="w-20 h-20 rounded-lg object-cover"
+                    className="w-24 h-24 rounded-lg object-cover"
                   />
                   <div className="flex-1">
-                    <h4 className="font-semibold text-gray-800 mb-1">{vendor.name}</h4>
-                    <p className="text-sm text-rose-500 mb-1">{vendor.category}</p>
-                    <div className="flex items-center gap-1 text-xs text-gray-600">
-                      <MapPin size={12} />
+                    <h4 className="text-xl font-semibold text-gray-800 mb-2">{vendor.name}</h4>
+                    <p className="text-rose-500 font-medium mb-2">{vendor.category}</p>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <MapPin size={16} />
                       {vendor.city}
                     </div>
                   </div>
@@ -157,9 +160,9 @@ const Home = () => {
         </div>
 
         {/* Planning Tip */}
-        <div className="wedding-card p-6 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
-          <h3 className="font-semibold text-gray-800 mb-2">💡 Planning Tip</h3>
-          <p className="text-sm text-gray-600">
+        <div className="wedding-card p-8 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200">
+          <h3 className="text-xl font-semibold text-gray-800 mb-3">💡 Planning Tip</h3>
+          <p className="text-gray-600 text-lg">
             Start booking your venue and photographer first - they tend to fill up quickly, especially during peak wedding season!
           </p>
         </div>
