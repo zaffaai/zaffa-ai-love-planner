@@ -52,10 +52,6 @@
   body {
     @apply bg-background text-foreground font-sans;
     background-color: hsl(var(--wedding-beige));
-    background-image: 
-      radial-gradient(circle at 20% 80%, rgba(240, 220, 220, 0.3) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(255, 235, 235, 0.3) 0%, transparent 50%),
-      radial-gradient(circle at 40% 40%, rgba(250, 240, 240, 0.2) 0%, transparent 50%);
   }
 }
 
@@ -65,97 +61,12 @@
   }
   
   .wedding-card {
-    @apply bg-card rounded-xl shadow-sm border border-border transition-all duration-200 relative overflow-hidden;
+    @apply bg-card rounded-xl shadow-sm border border-border transition-all duration-200;
     background-color: hsl(var(--wedding-ivory));
   }
   
   .wedding-card:hover {
     @apply shadow-md transform -translate-y-1;
     border-color: hsl(var(--wedding-rose));
-  }
-
-  .wedding-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(176, 0, 32, 0.1), transparent);
-  }
-
-  .floral-border {
-    position: relative;
-  }
-
-  .floral-border::after {
-    content: '🌸 ✨ 🌸';
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    opacity: 0.6;
-  }
-
-  .elegant-divider {
-    background: linear-gradient(90deg, transparent, rgba(176, 0, 32, 0.3), transparent);
-    height: 1px;
-    margin: 2rem 0;
-    position: relative;
-  }
-
-  .elegant-divider::before {
-    content: '💍';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: hsl(var(--wedding-ivory));
-    padding: 0 1rem;
-    font-size: 14px;
-  }
-
-  .countdown-banner {
-    background: linear-gradient(135deg, 
-      rgba(176, 0, 32, 0.05) 0%, 
-      rgba(255, 235, 235, 0.8) 50%, 
-      rgba(176, 0, 32, 0.05) 100%
-    );
-    border-bottom: 1px solid rgba(176, 0, 32, 0.1);
-    backdrop-filter: blur(10px);
-  }
-
-  .wedding-section {
-    background: linear-gradient(135deg, 
-      rgba(255, 245, 245, 0.9) 0%, 
-      rgba(255, 250, 250, 0.95) 100%
-    );
-    border: 1px solid rgba(176, 0, 32, 0.1);
-    box-shadow: 0 4px 6px -1px rgba(176, 0, 32, 0.05);
-  }
-
-  .romantic-glow {
-    box-shadow: 
-      0 0 20px rgba(176, 0, 32, 0.1),
-      0 0 40px rgba(255, 235, 235, 0.3);
-  }
-
-  .wedding-animation {
-    animation: gentle-float 3s ease-in-out infinite;
-  }
-
-  @keyframes gentle-float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-5px); }
-  }
-
-  .sparkle-animation {
-    animation: sparkle 2s ease-in-out infinite;
-  }
-
-  @keyframes sparkle {
-    0%, 100% { opacity: 0.7; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.1); }
   }
 }
