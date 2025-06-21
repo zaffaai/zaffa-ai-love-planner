@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Sidebar from './Sidebar';
+import WeddingCountdown from './WeddingCountdown';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,6 +28,9 @@ const Layout = ({ children }: LayoutProps) => {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
       <div className="flex-1 lg:ml-0">
+        {/* Wedding Countdown Banner */}
+        <WeddingCountdown />
+        
         {/* Mobile menu button */}
         <div className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-orange-100 px-4 py-3">
           <Button
