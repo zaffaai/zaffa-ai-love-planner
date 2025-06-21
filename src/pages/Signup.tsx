@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import ProfileCompletionModal from '@/components/ProfileCompletionModal';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +14,7 @@ const Signup = () => {
     confirmPassword: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [showProfileCompletion, setShowProfileCompletion] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -35,17 +37,34 @@ const Signup = () => {
       return;
     }
 
+    if (formData.password.length < 6) {
+      toast({
+        title: "Error",
+        description: "Password must be at least 6 characters long",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
     
     // Simulate signup
     setTimeout(() => {
       toast({
-        title: "Welcome to Zaffa AI!",
+        title: "Welcome to Zaffa AI! 🎉",
         description: "Your account has been created successfully",
       });
-      navigate('/');
       setIsLoading(false);
+      setShowProfileCompletion(true);
     }, 1000);
+  };
+
+  const handleProfileComplete = () => {
+    navigate('/');
+  };
+
+  const handleProfileSkip = () => {
+    navigate('/');
   };
 
   return (
@@ -55,12 +74,13 @@ const Signup = () => {
         <div className="text-center mb-8">
           <div className="inline-flex flex-col items-center gap-4 mb-4">
             <img 
-              src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
+              src="/lovable-uploads/b612e1f4-7718-472a-8702-9ffa932b7195.png" 
               alt="Zaffa AI Logo"
               className="w-32 h-32 object-contain"
             />
           </div>
-          <p className="text-gray-600">Start planning your dream wedding</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Join Zaffa AI</h1>
+          <p className="text-gray-600">Start planning your dream wedding today</p>
         </div>
 
         {/* Signup Form */}
@@ -77,7 +97,7 @@ const Signup = () => {
                 onChange={handleChange}
                 placeholder="Your full name"
                 required
-                className="border-pink-200 focus:border-rose-400 focus:ring-rose-400"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
               />
             </div>
 
@@ -92,7 +112,7 @@ const Signup = () => {
                 onChange={handleChange}
                 placeholder="your@email.com"
                 required
-                className="border-pink-200 focus:border-rose-400 focus:ring-rose-400"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
               />
             </div>
             
@@ -105,9 +125,10 @@ const Signup = () => {
                 type="password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Create a password"
+                placeholder="Create a password (min. 6 characters)"
                 required
-                className="border-pink-200 focus:border-rose-400 focus:ring-rose-400"
+                minLength={6}
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
               />
             </div>
 
@@ -122,14 +143,14 @@ const Signup = () => {
                 onChange={handleChange}
                 placeholder="Confirm your password"
                 required
-                className="border-pink-200 focus:border-rose-400 focus:ring-rose-400"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
               />
             </div>
 
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-medium py-3"
+              className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium py-3"
             >
               {isLoading ? 'Creating Account...' : 'Create Account'}
             </Button>
@@ -139,13 +160,24 @@ const Signup = () => {
             Already have an account?{' '}
             <button
               onClick={() => navigate('/login')}
-              className="text-rose-500 hover:text-rose-600 font-medium"
+              className="text-red-600 hover:text-red-700 font-medium"
             >
               Sign in
             </button>
           </p>
+
+          <p className="text-center mt-4 text-xs text-gray-500">
+            By creating an account, you agree to our Terms of Service and Privacy Policy
+          </p>
         </div>
       </div>
+
+      {/* Profile Completion Modal */}
+      <ProfileCompletionModal
+        isOpen={showProfileCompletion}
+        onClose={handleProfileSkip}
+        onComplete={handleProfileComplete}
+      />
     </div>
   );
 };

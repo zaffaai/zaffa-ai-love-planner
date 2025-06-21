@@ -4,11 +4,15 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [canResend, setCanResend] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -27,6 +31,27 @@ const Login = () => {
     }, 1000);
   };
 
+  const handleForgotPassword = () => {
+    if (!forgotEmail) {
+      toast({
+        title: "Email Required",
+        description: "Please enter your email address",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    toast({
+      title: "Reset link sent!",
+      description: `Password reset instructions have been sent to ${forgotEmail}`,
+    });
+
+    setCanResend(false);
+    setTimeout(() => setCanResend(true), 60000); // 1 minute
+    setShowForgotPassword(false);
+    setForgotEmail('');
+  };
+
   const handleGoogleLogin = () => {
     toast({
       title: "Coming Soon",
@@ -41,12 +66,13 @@ const Login = () => {
         <div className="text-center mb-8">
           <div className="inline-flex flex-col items-center gap-4 mb-4">
             <img 
-              src="/lovable-uploads/1154e9d8-a4c1-4793-82df-8ec23c6b5cab.png" 
+              src="/lovable-uploads/b612e1f4-7718-472a-8702-9ffa932b7195.png" 
               alt="Zaffa AI Logo"
               className="w-32 h-32 object-contain"
             />
           </div>
-          <p className="text-gray-600">Plan your perfect wedding</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
+          <p className="text-gray-600">Sign in to continue planning your perfect wedding</p>
         </div>
 
         {/* Login Form */}
@@ -62,7 +88,7 @@ const Login = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your@email.com"
                 required
-                className="border-pink-200 focus:border-rose-400 focus:ring-rose-400"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
               />
             </div>
             
@@ -76,14 +102,24 @@ const Login = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 required
-                className="border-pink-200 focus:border-rose-400 focus:ring-rose-400"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
               />
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowForgotPassword(true)}
+                className="text-sm text-red-600 hover:text-red-700 font-medium"
+              >
+                Forgot Password?
+              </button>
             </div>
 
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-medium py-3"
+              className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium py-3"
             >
               {isLoading ? 'Signing in...' : 'Sign In'}
             </Button>
@@ -102,7 +138,7 @@ const Login = () => {
             <Button
               onClick={handleGoogleLogin}
               variant="outline"
-              className="w-full mt-4 border-pink-200 hover:border-rose-300 hover:bg-rose-50"
+              className="w-full mt-4 border-pink-200 hover:border-red-300 hover:bg-red-50"
             >
               <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -118,13 +154,66 @@ const Login = () => {
             Don't have an account?{' '}
             <button
               onClick={() => navigate('/signup')}
-              className="text-rose-500 hover:text-rose-600 font-medium"
+              className="text-red-600 hover:text-red-700 font-medium"
             >
               Sign up
             </button>
           </p>
+
+          <div className="text-center mt-4">
+            <button className="text-sm text-gray-500 hover:text-gray-700">
+              Need help? Contact Support
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Forgot Password Modal */}
+      <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>
+        <DialogContent className="max-w-md bg-white">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-gray-900 text-center mb-4">
+              Reset Your Password
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <p className="text-gray-600 text-center">
+              Enter your email address and we'll send you a link to reset your password.
+            </p>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Email Address
+              </label>
+              <Input
+                type="email"
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="your@email.com"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowForgotPassword(false)}
+                className="flex-1 border-pink-200 hover:border-red-300 hover:bg-red-50"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleForgotPassword}
+                disabled={!canResend}
+                className="flex-1 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white"
+              >
+                {canResend ? 'Send Reset Link' : 'Please wait...'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

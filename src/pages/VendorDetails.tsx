@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import ImageLightbox from '@/components/ImageLightbox';
+import VendorEndorsement from '@/components/VendorEndorsement';
 
 const VendorDetails = () => {
   const { id } = useParams();
@@ -88,7 +89,7 @@ const VendorDetails = () => {
           >
             <Heart 
               size={28} 
-              className={`${isFavorite ? 'text-rose-500 fill-current' : 'text-gray-400'}`} 
+              className={`${isFavorite ? 'text-red-600 fill-current' : 'text-gray-400'}`} 
             />
           </button>
         </div>
@@ -107,13 +108,16 @@ const VendorDetails = () => {
           {/* Basic Info */}
           <div className="wedding-card p-8 text-center">
             <h2 className="text-2xl font-bold text-gray-800 mb-2">{vendor.name}</h2>
-            <p className="text-rose-500 font-medium text-xl mb-4">{vendor.category}</p>
+            <p className="text-red-600 font-medium text-xl mb-4">{vendor.category}</p>
             <div className="flex items-center justify-center gap-2 text-gray-600 mb-6">
               <MapPin size={20} />
               <span className="text-lg">{vendor.city}</span>
             </div>
             <p className="text-gray-700 leading-relaxed text-lg max-w-2xl mx-auto">{vendor.description}</p>
           </div>
+
+          {/* Vendor Endorsement */}
+          <VendorEndorsement vendorId={vendor.id} vendorName={vendor.name} />
 
           {/* Gallery */}
           <div className="wedding-card p-8">
@@ -151,20 +155,20 @@ const VendorDetails = () => {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Phone size={20} className="text-rose-500" />
+                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                  <Phone size={20} className="text-red-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-800 text-lg">Phone</p>
-                  <a href={`tel:${vendor.phone}`} className="text-rose-500 hover:text-rose-600 text-lg">
+                  <a href={`tel:${vendor.phone}`} className="text-red-600 hover:text-red-700 text-lg">
                     {vendor.phone}
                   </a>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Globe size={20} className="text-rose-500" />
+                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                  <Globe size={20} className="text-red-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-800 text-lg">Website</p>
@@ -172,7 +176,7 @@ const VendorDetails = () => {
                     href={`https://${vendor.website}`} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-rose-500 hover:text-rose-600 text-lg"
+                    className="text-red-600 hover:text-red-700 text-lg"
                   >
                     {vendor.website}
                   </a>
@@ -180,8 +184,8 @@ const VendorDetails = () => {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Instagram size={20} className="text-rose-500" />
+                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                  <Instagram size={20} className="text-red-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-800 text-lg">Instagram</p>
@@ -189,7 +193,7 @@ const VendorDetails = () => {
                     href={`https://instagram.com/${vendor.instagram.replace('@', '')}`}
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-rose-500 hover:text-rose-600 text-lg"
+                    className="text-red-600 hover:text-red-700 text-lg"
                   >
                     {vendor.instagram}
                   </a>
@@ -197,8 +201,8 @@ const VendorDetails = () => {
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center">
-                  <Facebook size={20} className="text-rose-500" />
+                <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                  <Facebook size={20} className="text-red-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-800 text-lg">Facebook</p>
@@ -206,7 +210,7 @@ const VendorDetails = () => {
                     href={`https://facebook.com/${vendor.facebook}`}
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-rose-500 hover:text-rose-600 text-lg"
+                    className="text-red-600 hover:text-red-700 text-lg"
                   >
                     {vendor.facebook}
                   </a>
@@ -222,8 +226,8 @@ const VendorDetails = () => {
               variant={isFavorite ? "default" : "outline"}
               className={`px-8 py-3 text-lg ${
                 isFavorite 
-                  ? 'bg-rose-500 hover:bg-rose-600 text-white' 
-                  : 'border-rose-200 hover:border-rose-300 hover:bg-rose-50 text-rose-600'
+                  ? 'bg-red-600 hover:bg-red-700 text-white' 
+                  : 'border-red-200 hover:border-red-300 hover:bg-red-50 text-red-600'
               }`}
             >
               <Heart size={20} className={`mr-2 ${isFavorite ? 'fill-current' : ''}`} />

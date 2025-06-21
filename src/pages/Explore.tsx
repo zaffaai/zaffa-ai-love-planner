@@ -1,13 +1,15 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Filter, MapPin, Heart } from 'lucide-react';
+import { Search, Filter, MapPin, Heart, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import SuggestVendorModal from '@/components/SuggestVendorModal';
 
 const Explore = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [showSuggestModal, setShowSuggestModal] = useState(false);
   const navigate = useNavigate();
 
   const categories = ['All', 'Wedding Planner', 'Photographer', 'Florist', 'Caterer', 'DJ', 'Venue'];
@@ -67,15 +69,26 @@ const Explore = () => {
     <div className="min-h-screen">
       <div className="max-w-6xl mx-auto px-6 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Explore Vendors</h1>
-          <p className="text-gray-600 text-lg">Discover amazing wedding vendors in your area</p>
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">Explore Vendors</h1>
+            <p className="text-gray-600 text-lg">Discover amazing wedding vendors in your area</p>
+          </div>
+          
+          {/* Suggest Vendor Button */}
+          <Button
+            onClick={() => setShowSuggestModal(true)}
+            className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 py-3"
+          >
+            <Plus size={20} className="mr-2" />
+            Suggest a Vendor
+          </Button>
         </div>
 
         {/* Alexandria Banner */}
-        <div className="wedding-card p-6 bg-gradient-to-r from-rose-50 to-pink-50 border-rose-200 mb-8">
+        <div className="wedding-card p-6 bg-gradient-to-r from-red-50 to-pink-50 border-red-200 mb-8">
           <div className="flex items-center justify-center gap-2">
-            <MapPin size={20} className="text-rose-500" />
+            <MapPin size={20} className="text-red-600" />
             <p className="text-gray-700 text-center text-lg">
               Currently available in Alexandria — more cities coming soon
             </p>
@@ -93,7 +106,7 @@ const Explore = () => {
                 placeholder="Search vendors..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 border-pink-200 focus:border-rose-400 focus:ring-rose-400 text-lg py-3"
+                className="pl-10 border-pink-200 focus:border-red-400 focus:ring-red-400 text-lg py-3"
               />
             </div>
 
@@ -108,8 +121,8 @@ const Explore = () => {
                     onClick={() => setSelectedCategory(category)}
                     className={`${
                       selectedCategory === category
-                        ? 'bg-rose-500 hover:bg-rose-600 text-white'
-                        : 'border-pink-200 hover:border-rose-300 hover:bg-rose-50'
+                        ? 'bg-red-600 hover:bg-red-700 text-white'
+                        : 'border-pink-200 hover:border-red-300 hover:bg-red-50'
                     } px-4 py-2`}
                   >
                     {category}
@@ -148,14 +161,14 @@ const Explore = () => {
                     >
                       <Heart 
                         size={18} 
-                        className={`${vendor.isFavorite ? 'text-rose-500 fill-current' : 'text-gray-400'}`} 
+                        className={`${vendor.isFavorite ? 'text-red-600 fill-current' : 'text-gray-400'}`} 
                       />
                     </button>
                   </div>
                   
                   <div className="p-6">
                     <h3 className="text-xl font-semibold text-gray-800 mb-2">{vendor.name}</h3>
-                    <p className="text-rose-500 font-medium mb-3">{vendor.category}</p>
+                    <p className="text-red-600 font-medium mb-3">{vendor.category}</p>
                     
                     <div className="flex items-center gap-2 text-gray-600">
                       <MapPin size={16} />
@@ -176,6 +189,12 @@ const Explore = () => {
           )}
         </div>
       </div>
+
+      {/* Suggest Vendor Modal */}
+      <SuggestVendorModal 
+        isOpen={showSuggestModal} 
+        onClose={() => setShowSuggestModal(false)} 
+      />
     </div>
   );
 };
