@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Explore from "./pages/Explore";
 import VendorDetails from "./pages/VendorDetails";
+import VendorDashboard from "./pages/VendorDashboard";
 import Favorites from "./pages/Favorites";
 import TodoList from "./pages/TodoList";
 import Profile from "./pages/Profile";
@@ -30,6 +31,7 @@ const App = () => (
             <Route path="/signup" element={<Signup />} />
             <Route path="/explore" element={<Explore />} />
             <Route path="/vendor/:id" element={<VendorDetails />} />
+            <Route path="/vendor-dashboard" element={<VendorDashboard />} />
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/todo" element={<TodoList />} />
             <Route path="/profile" element={<Profile />} />
