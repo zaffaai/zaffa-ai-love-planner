@@ -3,32 +3,59 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProfileCompletionModal from '@/components/ProfileCompletionModal';
 
 const Signup = () => {
-  const [formData, setFormData] = useState({
+  const [userFormData, setUserFormData] = useState({
     name: '',
     email: '',
     password: '',
     confirmPassword: ''
   });
+  
+  const [vendorFormData, setVendorFormData] = useState({
+    name: '',
+    businessName: '',
+    category: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  });
+  
   const [isLoading, setIsLoading] = useState(false);
   const [showProfileCompletion, setShowProfileCompletion] = useState(false);
+  const [userType, setUserType] = useState<'user' | 'vendor'>('user');
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({
+  const handleUserChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setUserFormData(prev => ({
       ...prev,
       [e.target.name]: e.target.value
     }));
   };
 
-  const handleSignup = async (e: React.FormEvent) => {
+  const handleVendorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setVendorFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
+
+  const handleCategoryChange = (value: string) => {
+    setVendorFormData(prev => ({
+      ...prev,
+      category: value
+    }));
+  };
+
+  const handleUserSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (formData.password !== formData.confirmPassword) {
+    if (userFormData.password !== userFormData.confirmPassword) {
       toast({
         title: "Error",
         description: "Passwords don't match",
@@ -37,7 +64,7 @@ const Signup = () => {
       return;
     }
 
-    if (formData.password.length < 6) {
+    if (userFormData.password.length < 6) {
       toast({
         title: "Error",
         description: "Password must be at least 6 characters long",
@@ -48,7 +75,6 @@ const Signup = () => {
 
     setIsLoading(true);
     
-    // Simulate signup
     setTimeout(() => {
       toast({
         title: "Welcome to Zaffa AI! 🎉",
@@ -59,6 +85,48 @@ const Signup = () => {
     }, 1000);
   };
 
+  const handleVendorSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (vendorFormData.password !== vendorFormData.confirmPassword) {
+      toast({
+        title: "Error",
+        description: "Passwords don't match",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (vendorFormData.password.length < 6) {
+      toast({
+        title: "Error",
+        description: "Password must be at least 6 characters long",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!vendorFormData.category) {
+      toast({
+        title: "Error",
+        description: "Please select a business category",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    
+    setTimeout(() => {
+      toast({
+        title: "Welcome to Zaffa AI! 🎉",
+        description: "Your vendor account has been created successfully",
+      });
+      setIsLoading(false);
+      navigate('/vendor-dashboard'); // Vendors go directly to dashboard
+    }, 1000);
+  };
+
   const handleProfileComplete = () => {
     navigate('/');
   };
@@ -66,6 +134,23 @@ const Signup = () => {
   const handleProfileSkip = () => {
     navigate('/');
   };
+
+  const vendorCategories = [
+    'Makeup Artist',
+    'Hair Stylist', 
+    'Dress Designer',
+    'Veil Designer',
+    'Photographer',
+    'Videographer',
+    'Wedding Venue',
+    'Catering',
+    'Florist',
+    'DJ/Music',
+    'Wedding Planner',
+    'Jewelry',
+    'Transportation',
+    'Decoration'
+  ];
 
   return (
     <div className="min-h-screen wedding-gradient flex items-center justify-center px-4">
@@ -83,88 +168,218 @@ const Signup = () => {
           <p className="text-gray-600">Start planning your dream wedding today</p>
         </div>
 
-        {/* Signup Form */}
+        {/* Role-based Signup Forms */}
         <div className="wedding-card p-6">
-          <form onSubmit={handleSignup} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Full Name
-              </label>
-              <Input
-                name="name"
-                type="text"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Your full name"
-                required
-                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-              />
-            </div>
+          <Tabs value={userType} onValueChange={(value) => setUserType(value as 'user' | 'vendor')} className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="user" className="text-sm">
+                👰 User
+              </TabsTrigger>
+              <TabsTrigger value="vendor" className="text-sm">
+                🧑‍🎨 Vendor
+              </TabsTrigger>
+            </TabsList>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email
-              </label>
-              <Input
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="your@email.com"
-                required
-                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Password
-              </label>
-              <Input
-                name="password"
-                type="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Create a password (min. 6 characters)"
-                required
-                minLength={6}
-                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-              />
-            </div>
+            {/* User Registration Form */}
+            <TabsContent value="user">
+              <form onSubmit={handleUserSignup} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Full Name
+                  </label>
+                  <Input
+                    name="name"
+                    type="text"
+                    value={userFormData.name}
+                    onChange={handleUserChange}
+                    placeholder="Your full name"
+                    required
+                    className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                  />
+                </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Confirm Password
-              </label>
-              <Input
-                name="confirmPassword"
-                type="password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Confirm your password"
-                required
-                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-              />
-            </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Email
+                  </label>
+                  <Input
+                    name="email"
+                    type="email"
+                    value={userFormData.email}
+                    onChange={handleUserChange}
+                    placeholder="your@email.com"
+                    required
+                    className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Password
+                  </label>
+                  <Input
+                    name="password"
+                    type="password"
+                    value={userFormData.password}
+                    onChange={handleUserChange}
+                    placeholder="Create a password (min. 6 characters)"
+                    required
+                    minLength={6}
+                    className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                  />
+                </div>
 
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium py-3"
-            >
-              {isLoading ? 'Creating Account...' : 'Create Account'}
-            </Button>
-          </form>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Confirm Password
+                  </label>
+                  <Input
+                    name="confirmPassword"
+                    type="password"
+                    value={userFormData.confirmPassword}
+                    onChange={handleUserChange}
+                    placeholder="Confirm your password"
+                    required
+                    className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium py-3"
+                >
+                  {isLoading ? 'Creating Account...' : 'Create Account'}
+                </Button>
+              </form>
+            </TabsContent>
+
+            {/* Vendor Registration Form */}
+            <TabsContent value="vendor">
+              <form onSubmit={handleVendorSignup} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Full Name
+                  </label>
+                  <Input
+                    name="name"
+                    type="text"
+                    value={vendorFormData.name}
+                    onChange={handleVendorChange}
+                    placeholder="Your full name"
+                    required
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Business Name
+                  </label>
+                  <Input
+                    name="businessName"
+                    type="text"
+                    value={vendorFormData.businessName}
+                    onChange={handleVendorChange}
+                    placeholder="Your business name"
+                    required
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Category
+                  </label>
+                  <Select value={vendorFormData.category} onValueChange={handleCategoryChange}>
+                    <SelectTrigger className="border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                      <SelectValue placeholder="Select your business category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {vendorCategories.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Email
+                  </label>
+                  <Input
+                    name="email"
+                    type="email"
+                    value={vendorFormData.email}
+                    onChange={handleVendorChange}
+                    placeholder="your@business.com"
+                    required
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Password
+                  </label>
+                  <Input
+                    name="password"
+                    type="password"
+                    value={vendorFormData.password}
+                    onChange={handleVendorChange}
+                    placeholder="Create a password (min. 6 characters)"
+                    required
+                    minLength={6}
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Confirm Password
+                  </label>
+                  <Input
+                    name="confirmPassword"
+                    type="password"
+                    value={vendorFormData.confirmPassword}
+                    onChange={handleVendorChange}
+                    placeholder="Confirm your password"
+                    required
+                    className="border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-medium py-3"
+                >
+                  {isLoading ? 'Creating Vendor Account...' : 'Create Vendor Account'}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
 
           <p className="text-center mt-6 text-sm text-gray-600">
             Already have an account?{' '}
             <button
               onClick={() => navigate('/login')}
-              className="text-red-600 hover:text-red-700 font-medium"
+              className={`font-medium ${userType === 'user' ? 'text-red-600 hover:text-red-700' : 'text-blue-600 hover:text-blue-700'}`}
             >
               Sign in
             </button>
           </p>
+
+          <div className="text-center mt-4">
+            <button 
+              className="text-sm text-gray-500 hover:text-gray-700"
+              onClick={() => setUserType(userType === 'user' ? 'vendor' : 'user')}
+            >
+              {userType === 'user' ? 'Are you a Vendor? Tap here' : 'Are you a User? Tap here'}
+            </button>
+          </div>
 
           <p className="text-center mt-4 text-xs text-gray-500">
             By creating an account, you agree to our Terms of Service and Privacy Policy
@@ -172,7 +387,7 @@ const Signup = () => {
         </div>
       </div>
 
-      {/* Profile Completion Modal */}
+      {/* Profile Completion Modal - only for users */}
       <ProfileCompletionModal
         isOpen={showProfileCompletion}
         onClose={handleProfileSkip}
