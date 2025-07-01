@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Search, Heart, CheckSquare, User, X, LogOut, Gift, Bot } from 'lucide-react';
+import { Home, Search, Heart, CheckSquare, User, X, LogOut, Gift, Bot, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
@@ -18,6 +18,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     { path: '/', icon: Home, label: 'Home' },
     { path: '/explore', icon: Search, label: 'Explore' },
     { path: '/favorites', icon: Heart, label: 'Favorites' },
+    { path: '/services', icon: Palette, label: 'Services' },
     { path: '/todo', icon: CheckSquare, label: 'To-Do' },
     { path: '/profile', icon: User, label: 'Profile' },
   ];
