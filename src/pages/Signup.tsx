@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -81,7 +80,7 @@ const Signup = () => {
         description: "Your account has been created successfully",
       });
       setIsLoading(false);
-      setShowProfileCompletion(true);
+      navigate('/profile'); // Redirect to profile completion on first signup
     }, 1000);
   };
 
@@ -123,7 +122,7 @@ const Signup = () => {
         description: "Your vendor account has been created successfully",
       });
       setIsLoading(false);
-      navigate('/vendor-dashboard'); // Vendors go directly to dashboard
+      navigate('/vendor-dashboard');
     }, 1000);
   };
 
@@ -173,10 +172,14 @@ const Signup = () => {
           <Tabs value={userType} onValueChange={(value) => setUserType(value as 'user' | 'vendor')} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="user" className="text-sm">
-                👰 User
+                User
               </TabsTrigger>
-              <TabsTrigger value="vendor" className="text-sm">
-                🧑‍🎨 Vendor
+              <TabsTrigger 
+                value="vendor" 
+                className="text-sm data-[state=active]:bg-red-700 data-[state=active]:text-white"
+                style={{ backgroundColor: userType === 'vendor' ? '#b00020' : '', color: userType === 'vendor' ? 'white' : '' }}
+              >
+                Vendor
               </TabsTrigger>
             </TabsList>
 
@@ -362,7 +365,20 @@ const Signup = () => {
             </TabsContent>
           </Tabs>
 
-          <p className="text-center mt-6 text-sm text-gray-600">
+          {/* Terms and Privacy */}
+          <p className="text-center mt-6 text-xs text-gray-500">
+            By creating an account, you agree to our{' '}
+            <a href="/terms" className="text-red-600 hover:text-red-700 underline">
+              Terms of Service
+            </a>{' '}
+            and{' '}
+            <a href="/privacy" className="text-red-600 hover:text-red-700 underline">
+              Privacy Policy
+            </a>
+            . We collect the data you provide and may share it with selected vendors to improve your experience.
+          </p>
+
+          <p className="text-center mt-4 text-sm text-gray-600">
             Already have an account?{' '}
             <button
               onClick={() => navigate('/login')}
@@ -370,19 +386,6 @@ const Signup = () => {
             >
               Sign in
             </button>
-          </p>
-
-          <div className="text-center mt-4">
-            <button 
-              className="text-sm text-gray-500 hover:text-gray-700"
-              onClick={() => setUserType(userType === 'user' ? 'vendor' : 'user')}
-            >
-              {userType === 'user' ? 'Are you a Vendor? Tap here' : 'Are you a User? Tap here'}
-            </button>
-          </div>
-
-          <p className="text-center mt-4 text-xs text-gray-500">
-            By creating an account, you agree to our Terms of Service and Privacy Policy
           </p>
         </div>
       </div>
