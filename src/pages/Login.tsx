@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -33,7 +32,7 @@ const Login = () => {
       if (userType === 'vendor') {
         navigate('/vendor-dashboard');
       } else {
-        navigate('/profile'); // Redirect to profile completion on first login
+        navigate('/onboarding'); // Redirect to onboarding for profile completion
       }
       setIsLoading(false);
     }, 1000);

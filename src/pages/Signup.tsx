@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ProfileCompletionModal from '@/components/ProfileCompletionModal';
 
 const Signup = () => {
   const [userFormData, setUserFormData] = useState({
@@ -25,7 +25,6 @@ const Signup = () => {
   });
   
   const [isLoading, setIsLoading] = useState(false);
-  const [showProfileCompletion, setShowProfileCompletion] = useState(false);
   const [userType, setUserType] = useState<'user' | 'vendor'>('user');
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -80,7 +79,7 @@ const Signup = () => {
         description: "Your account has been created successfully",
       });
       setIsLoading(false);
-      navigate('/profile'); // Redirect to profile completion on first signup
+      navigate('/onboarding'); // Redirect to onboarding instead of profile
     }, 1000);
   };
 
@@ -124,14 +123,6 @@ const Signup = () => {
       setIsLoading(false);
       navigate('/vendor-dashboard');
     }, 1000);
-  };
-
-  const handleProfileComplete = () => {
-    navigate('/');
-  };
-
-  const handleProfileSkip = () => {
-    navigate('/');
   };
 
   const vendorCategories = [
@@ -389,13 +380,6 @@ const Signup = () => {
           </p>
         </div>
       </div>
-
-      {/* Profile Completion Modal - only for users */}
-      <ProfileCompletionModal
-        isOpen={showProfileCompletion}
-        onClose={handleProfileSkip}
-        onComplete={handleProfileComplete}
-      />
     </div>
   );
 };
