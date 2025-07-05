@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Plus, Share2, Copy, Heart, Gift, DollarSign, Clock, CheckCircle, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -63,10 +64,11 @@ const mockData: GiftItem[] = [
     id: '3',
     name: 'Honeymoon Fund',
     description: 'Help us create unforgettable memories on our dream honeymoon.',
-    imageUrl: 'https://images.unsplash.com/photo-1472552944176-1a946994c6aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fGhvbWV5bW9vbiUyMGZ1bmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60',
+    imageUrl: 'https://images.unsplash.com/photo-1472552944176-1a946994c6aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fGhvbmV5bW9vbiUyMGZ1bmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60',
     priority: 'High',
     isClaimable: false,
     isContributable: true,
+    isClaimed: false,
     goalAmount: 5000,
     currentAmount: 2750,
     contributors: [
@@ -84,6 +86,7 @@ const mockData: GiftItem[] = [
     priority: 'Medium',
     isClaimable: false,
     isContributable: true,
+    isClaimed: false,
     goalAmount: 3000,
     currentAmount: 1200,
     contributors: [
@@ -99,6 +102,7 @@ const mockData: GiftItem[] = [
     priority: 'Low',
     isClaimable: false,
     isContributable: true,
+    isClaimed: false,
     goalAmount: 2000,
     currentAmount: 500,
     contributors: [
