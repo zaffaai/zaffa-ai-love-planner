@@ -12,44 +12,84 @@ const Explore = () => {
   const [showSuggestModal, setShowSuggestModal] = useState(false);
   const navigate = useNavigate();
 
-  const categories = ['All', 'Wedding Planner', 'Photographer', 'Florist', 'Caterer', 'DJ', 'Venue'];
+  // Mock user state - in real app, this would come from auth context
+  const isLoggedIn = true;
+
+  const categories = ['All', 'Wedding Planner', 'Photographer', 'Makeup Artist', 'Florist', 'Caterer', 'DJ', 'Venue', 'Bridal Shop'];
 
   const [vendors, setVendors] = useState([
     {
       id: 1,
-      name: 'Elegant Events Co.',
-      category: 'Wedding Planner',
+      name: 'Sara Glam Studio',
+      category: 'Makeup Artist',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop',
+      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=400&h=250&fit=crop',
       isFavorite: false
     },
     {
       id: 2,
-      name: 'Bloom & Blossom',
-      category: 'Florist',
+      name: 'Lens by Nour',
+      category: 'Photographer',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&h=250&fit=crop',
+      image: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&h=250&fit=crop',
       isFavorite: true
     },
     {
       id: 3,
-      name: 'Perfect Shots Studio',
-      category: 'Photographer',
+      name: 'ElBostan Events',
+      category: 'Wedding Planner',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=250&fit=crop',
+      image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&h=250&fit=crop',
       isFavorite: false
     },
     {
       id: 4,
-      name: 'Gourmet Delights',
+      name: 'Zeinab Bridal',
+      category: 'Bridal Shop',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=400&h=250&fit=crop',
+      isFavorite: false
+    },
+    {
+      id: 5,
+      name: 'Studio Shady',
+      category: 'Photographer',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=400&h=250&fit=crop',
+      isFavorite: false
+    },
+    {
+      id: 6,
+      name: 'Fouad Lighting',
+      category: 'Lighting & Decor',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=400&h=250&fit=crop',
+      isFavorite: true
+    },
+    {
+      id: 7,
+      name: 'Yasmin Flowers',
+      category: 'Florist',
+      city: 'Alexandria',
+      image: 'https://images.unsplash.com/photo-1463254465400-8c8cd5a3a8b5?w=400&h=250&fit=crop',
+      isFavorite: false
+    },
+    {
+      id: 8,
+      name: 'Ahmad Catering',
       category: 'Caterer',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=400&h=250&fit=crop',
+      image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400&h=250&fit=crop',
       isFavorite: false
     }
   ]);
 
   const toggleFavorite = (vendorId: number) => {
+    if (!isLoggedIn) {
+      // In real app, this would trigger guest prompt
+      return;
+    }
+
     setVendors(vendors.map(vendor => 
       vendor.id === vendorId 
         ? { ...vendor, isFavorite: !vendor.isFavorite }
@@ -151,6 +191,10 @@ const Explore = () => {
                       src={vendor.image}
                       alt={vendor.name}
                       className="w-full h-48 object-cover"
+                      onError={(e) => {
+                        // Fallback image for broken images
+                        e.currentTarget.src = 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&h=250&fit=crop';
+                      }}
                     />
                     <button
                       onClick={(e) => {

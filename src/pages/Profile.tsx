@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { User, Heart, CheckSquare, Calendar, Pencil } from 'lucide-react';
+import { User, Heart, CheckSquare, Calendar, Pencil, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,16 +12,16 @@ const Profile = () => {
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [userInfo, setUserInfo] = useState({
-    name: 'Sarah Johnson',
-    email: 'sarah.johnson@email.com',
+    name: 'Sara Ahmed',
+    email: 'sara.ahmed@email.com',
     role: 'Bride',
     weddingDate: '2024-09-15',
     avatar: 'bride'
   });
 
   // Mock data - in a real app, this would come from state management
-  const favoriteVendorsCount = 7; // This should match Favorites page
-  const completedTasksCount = 3; // This should match TodoList page completed tasks
+  const favoriteVendorsCount = 7;
+  const completedTasksCount = 3;
 
   const roleOptions = [
     'Bride',
@@ -39,6 +39,11 @@ const Profile = () => {
   const handleSave = () => {
     setIsEditing(false);
     // Here you would typically save to a backend
+  };
+
+  const handleSignOut = () => {
+    // In real app, this would call logout function and redirect
+    navigate('/login');
   };
 
   const getAvatarEmoji = (avatarId: string) => {
@@ -72,8 +77,13 @@ const Profile = () => {
         <div className="space-y-8">
           {/* Profile Header */}
           <div className="wedding-card p-8 text-center">
-            <div className="w-32 h-32 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6 text-6xl">
-              {getAvatarEmoji(userInfo.avatar)}
+            {/* Realistic bride photo */}
+            <div className="w-32 h-32 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6 overflow-hidden">
+              <img 
+                src="https://images.unsplash.com/photo-1595433707802-6b2626ef1c91?w=200&h=200&fit=crop&crop=face" 
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
             </div>
             
             {isEditing ? (
@@ -200,8 +210,10 @@ const Profile = () => {
             </Button>
             <Button 
               variant="outline" 
-              className="w-full border-gray-200 text-gray-600 hover:bg-gray-50 py-3 text-lg"
+              onClick={handleSignOut}
+              className="w-full border-gray-200 text-gray-600 hover:bg-gray-50 py-3 text-lg flex items-center justify-center gap-2"
             >
+              <LogOut size={20} />
               Sign Out
             </Button>
           </div>

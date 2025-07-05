@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Plus, Share2, Copy, Heart, Gift, DollarSign, Clock, CheckCircle, Edit, Trash2 } from 'lucide-react';
+import { Plus, Share2, Copy, Heart, Gift, DollarSign, Clock, CheckCircle, Edit, Trash2, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,7 +22,8 @@ interface GiftItem {
   id: string;
   name: string;
   description: string;
-  imageUrl: string;
+  imageUrl?: string;
+  imageFile?: File;
   priority: 'Low' | 'Medium' | 'High';
   isClaimable: boolean;
   isContributable: boolean;
@@ -40,7 +41,7 @@ const mockData: GiftItem[] = [
     id: '1',
     name: 'KitchenAid Stand Mixer',
     description: 'A versatile and powerful mixer for all our baking needs.',
-    imageUrl: 'https://m.media-amazon.com/images/I/61wajUj49JL._AC_SL1200_.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=300&fit=crop',
     priority: 'High',
     isClaimable: true,
     isContributable: false,
@@ -53,7 +54,7 @@ const mockData: GiftItem[] = [
     id: '2',
     name: 'Luxury Bedding Set',
     description: 'High-quality sheets and duvet cover for a comfortable night\'s sleep.',
-    imageUrl: 'https://cdn.shopify.com/s/files/1/0267/4993/products/WHITELINENBEDDINGSET.jpg?v=1678984194',
+    imageUrl: 'https://images.unsplash.com/photo-1631049552240-59c37f38802b?w=400&h=300&fit=crop',
     priority: 'Medium',
     isClaimable: true,
     isContributable: false,
@@ -64,7 +65,7 @@ const mockData: GiftItem[] = [
     id: '3',
     name: 'Honeymoon Fund',
     description: 'Help us create unforgettable memories on our dream honeymoon.',
-    imageUrl: 'https://images.unsplash.com/photo-1472552944176-1a946994c6aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fGhvbmV5bW9vbiUyMGZ1bmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60',
+    imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
     priority: 'High',
     isClaimable: false,
     isContributable: true,
@@ -78,51 +79,20 @@ const mockData: GiftItem[] = [
       { id: 'c4', name: 'Bob Williams', amount: 500, date: '2023-08-15', message: 'All the best!' },
     ],
   },
-  {
-    id: '4',
-    name: 'Espresso Machine',
-    description: 'For the love of coffee, let\'s start our mornings right.',
-    imageUrl: 'https://www.seattlecoffeegear.com/media/catalog/product/cache/1/image/900x900/9df78eab33525d08d6e5fb8d27136e95/r/a/rancilio-silvia-pro-x-black_1.jpg',
-    priority: 'Medium',
-    isClaimable: false,
-    isContributable: true,
-    isClaimed: false,
-    goalAmount: 3000,
-    currentAmount: 1200,
-    contributors: [
-      { id: 'c5', name: 'Eve Brown', amount: 200, date: '2023-08-20', message: 'Enjoy your coffee!' },
-      { id: 'c6', name: 'Charlie Davis', amount: 1000, date: '2023-08-25', message: 'Cheers!' },
-    ],
-  },
-  {
-    id: '5',
-    name: 'Smart Home Starter Kit',
-    description: 'Automate our home with lights, security, and entertainment.',
-    imageUrl: 'https://m.media-amazon.com/images/I/71ZdlNxEJeL._AC_SL1500_.jpg',
-    priority: 'Low',
-    isClaimable: false,
-    isContributable: true,
-    isClaimed: false,
-    goalAmount: 2000,
-    currentAmount: 500,
-    contributors: [
-      { id: 'c7', name: 'Grace Taylor', amount: 500, date: '2023-08-30', message: 'Have fun with your smart home!' },
-    ],
-  },
 ];
 
 const Wishes = () => {
   const [items, setItems] = useState<GiftItem[]>(mockData);
   const [newItemName, setNewItemName] = useState('');
   const [newItemDescription, setNewItemDescription] = useState('');
-  const [newItemImageUrl, setNewItemImageUrl] = useState('');
+  const [newItemImageFile, setNewItemImageFile] = useState<File | null>(null);
   const [newItemPriority, setNewItemPriority] = useState<'Low' | 'Medium' | 'High'>('Medium');
   const [isClaimable, setIsClaimable] = useState(false);
   const [isContributable, setIsContributable] = useState(false);
   const [editItemId, setEditItemId] = useState<string | null>(null);
   const [editedItemName, setEditedItemName] = useState('');
   const [editedItemDescription, setEditedItemDescription] = useState('');
-  const [editedItemImageUrl, setEditedItemImageUrl] = useState('');
+  const [editedItemImageFile, setEditedItemImageFile] = useState<File | null>(null);
   const [editedItemPriority, setEditedItemPriority] = useState<'Low' | 'Medium' | 'High'>('Medium');
   const [isClaimGiftModalOpen, setIsClaimGiftModalOpen] = useState(false);
   const [selectedGiftItem, setSelectedGiftItem] = useState<GiftItem | null>(null);
@@ -135,12 +105,30 @@ const Wishes = () => {
     High: 'bg-red-100 text-red-800'
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isEdit = false) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (isEdit) {
+        setEditedItemImageFile(file);
+      } else {
+        setNewItemImageFile(file);
+      }
+    }
+  };
+
+  const getImageUrl = (item: GiftItem) => {
+    if (item.imageFile) {
+      return URL.createObjectURL(item.imageFile);
+    }
+    return item.imageUrl;
+  };
+
   const handleAddItem = () => {
-    if (!newItemName.trim() || !newItemDescription.trim() || !newItemImageUrl.trim()) {
+    if (!newItemName.trim() || !newItemDescription.trim()) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please fill in all fields.'
+        description: 'Please fill in name and description fields.'
       });
       return;
     }
@@ -149,7 +137,7 @@ const Wishes = () => {
       id: String(Date.now()),
       name: newItemName,
       description: newItemDescription,
-      imageUrl: newItemImageUrl,
+      imageFile: newItemImageFile || undefined,
       priority: newItemPriority,
       isClaimable: isClaimable,
       isContributable: isContributable,
@@ -159,7 +147,7 @@ const Wishes = () => {
     setItems([...items, newItem]);
     setNewItemName('');
     setNewItemDescription('');
-    setNewItemImageUrl('');
+    setNewItemImageFile(null);
     setNewItemPriority('Medium');
     setIsClaimable(false);
     setIsContributable(false);
@@ -173,26 +161,33 @@ const Wishes = () => {
     setEditItemId(item.id);
     setEditedItemName(item.name);
     setEditedItemDescription(item.description);
-    setEditedItemImageUrl(item.imageUrl);
+    setEditedItemImageFile(null);
     setEditedItemPriority(item.priority);
   };
 
   const handleUpdateItem = () => {
-    if (!editedItemName.trim() || !editedItemDescription.trim() || !editedItemImageUrl.trim()) {
+    if (!editedItemName.trim() || !editedItemDescription.trim()) {
        toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please fill in all fields.'
+        description: 'Please fill in name and description fields.'
       });
       return;
     }
 
     setItems(items.map(item =>
       item.id === editItemId
-        ? { ...item, name: editedItemName, description: editedItemDescription, imageUrl: editedItemImageUrl, priority: editedItemPriority }
+        ? { 
+            ...item, 
+            name: editedItemName, 
+            description: editedItemDescription, 
+            imageFile: editedItemImageFile || item.imageFile,
+            priority: editedItemPriority 
+          }
         : item
     ));
     setEditItemId(null);
+    setEditedItemImageFile(null);
     toast({
       title: 'Success',
       description: 'Item updated successfully.'
@@ -274,13 +269,26 @@ const Wishes = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-              <Input
-                type="text"
-                placeholder="e.g., https://example.com/mixer.jpg"
-                value={newItemImageUrl}
-                onChange={(e) => setNewItemImageUrl(e.target.value)}
-              />
+              <label className="block text-sm font-medium text-gray-700 mb-1">Upload Image (Optional)</label>
+              <div className="relative">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload(e)}
+                  className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-red-50 file:text-red-700 hover:file:bg-red-100"
+                />
+                {newItemImageFile && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-sm text-green-600">✓ {newItemImageFile.name}</span>
+                    <button
+                      onClick={() => setNewItemImageFile(null)}
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <div className="mt-4">
@@ -309,7 +317,7 @@ const Wishes = () => {
               <label className="inline-flex items-center">
                 <Input
                   type="checkbox"
-                  className="mr-2"
+                  className="mr-2 w-4 h-4"
                   checked={isClaimable}
                   onChange={(e) => setIsClaimable(e.target.checked)}
                 />
@@ -320,7 +328,7 @@ const Wishes = () => {
               <label className="inline-flex items-center">
                 <Input
                   type="checkbox"
-                  className="mr-2"
+                  className="mr-2 w-4 h-4"
                   checked={isContributable}
                   onChange={(e) => setIsContributable(e.target.checked)}
                 />
@@ -343,12 +351,25 @@ const Wishes = () => {
                     value={editedItemName}
                     onChange={(e) => setEditedItemName(e.target.value)}
                   />
-                  <Input
-                    type="text"
-                    className="mb-2"
-                    value={editedItemImageUrl}
-                    onChange={(e) => setEditedItemImageUrl(e.target.value)}
-                  />
+                  <div className="mb-2">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, true)}
+                      className="file:mr-4 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-red-50 file:text-red-700"
+                    />
+                    {editedItemImageFile && (
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-xs text-green-600">✓ {editedItemImageFile.name}</span>
+                        <button
+                          onClick={() => setEditedItemImageFile(null)}
+                          className="text-red-500 hover:text-red-700"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <Textarea
                     rows={3}
                     className="mb-2"
@@ -371,12 +392,25 @@ const Wishes = () => {
                 </div>
               ) : (
                 <div>
-                  <div className="relative">
-                    <img src={item.imageUrl} alt={item.name} className="w-full h-48 object-cover rounded-md mb-4" />
-                    <Badge className={`absolute top-2 right-2 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
+                  {(item.imageUrl || item.imageFile) && (
+                    <div className="relative mb-4">
+                      <img 
+                        src={getImageUrl(item)} 
+                        alt={item.name} 
+                        className="w-full h-48 object-cover rounded-md" 
+                      />
+                      <Badge className={`absolute top-2 right-2 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
+                        {item.priority}
+                      </Badge>
+                    </div>
+                  )}
+                  
+                  {!(item.imageUrl || item.imageFile) && (
+                    <Badge className={`mb-4 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
                       {item.priority}
                     </Badge>
-                  </div>
+                  )}
+                  
                   <h2 className="text-xl font-semibold text-gray-800 mb-2">{item.name}</h2>
                   <p className="text-gray-600 mb-4">{item.description}</p>
 
@@ -415,11 +449,11 @@ const Wishes = () => {
                       </Button>
                     </div>
 
-                    <div>
+                    <div className="flex gap-2">
                       {item.isClaimable && !item.isClaimed && (
                         <Button size="sm" onClick={() => handleClaimGift(item)} className="bg-red-600 hover:bg-red-700">
                           <Gift className="w-4 h-4 mr-2" />
-                          Claim Gift
+                          Claim
                         </Button>
                       )}
                       {item.isContributable && (

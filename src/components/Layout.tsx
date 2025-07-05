@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Heart, Home, Search, Star, User, Gift, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CompleteProfileBanner from './CompleteProfileBanner';
+import GuestPromptModal from './GuestPromptModal';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,22 +13,32 @@ interface LayoutProps {
 const Layout = ({ children }: LayoutProps) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showProfileBanner, setShowProfileBanner] = useState(true);
+  const [showGuestPrompt, setShowGuestPrompt] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const hideNavigation = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/onboarding' || location.pathname === '/nour';
+  const hideNavigation = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/onboarding';
 
-  // Mock incomplete profile - in real app, this would come from user context
+  // Mock user state - in real app, this would come from auth context
+  const isLoggedIn = true; // Change to false to test guest behavior
   const isProfileIncomplete = true;
-  const shouldShowBanner = isProfileIncomplete && showProfileBanner && (location.pathname === '/' || location.pathname === '/profile');
+  const shouldShowBanner = isLoggedIn && isProfileIncomplete && showProfileBanner && (location.pathname === '/' || location.pathname === '/profile');
 
   const navigationItems = [
-    { name: 'Home', path: '/', icon: Home },
-    { name: 'Explore', path: '/explore', icon: Search },
-    { name: 'Wishes & Wants', path: '/wishes', icon: Gift },
-    { name: 'Chat with Nour', path: '/nour', icon: MessageCircle },
-    { name: 'Favorites', path: '/favorites', icon: Star },
-    { name: 'Profile', path: '/profile', icon: User },
+    { name: 'Home', path: '/', icon: Home, guestAllowed: true },
+    { name: 'Explore', path: '/explore', icon: Search, guestAllowed: true },
+    { name: 'Wishes & Wants', path: '/wishes', icon: Gift, guestAllowed: false },
+    { name: 'Chat with Nour', path: '/nour', icon: MessageCircle, guestAllowed: false },
+    { name: 'Favorites', path: '/favorites', icon: Star, guestAllowed: false },
+    { name: 'Profile', path: '/profile', icon: User, guestAllowed: false },
   ];
+
+  const handleNavigation = (item: typeof navigationItems[0]) => {
+    if (!isLoggedIn && !item.guestAllowed) {
+      setShowGuestPrompt(true);
+      return;
+    }
+    navigate(item.path);
+  };
 
   if (hideNavigation) {
     return (
@@ -53,13 +64,16 @@ const Layout = ({ children }: LayoutProps) => {
             <div className="hidden md:flex items-center space-x-8">
               {navigationItems.map((item) => {
                 const Icon = item.icon;
+                const isDisabled = !isLoggedIn && !item.guestAllowed;
                 return (
                   <button
                     key={item.name}
-                    onClick={() => navigate(item.path)}
+                    onClick={() => handleNavigation(item)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       location.pathname === item.path
                         ? 'text-red-600 bg-red-50'
+                        : isDisabled
+                        ? 'text-gray-400 cursor-not-allowed opacity-60'
                         : 'text-gray-600 hover:text-red-600 hover:bg-red-50'
                     }`}
                   >
@@ -90,16 +104,19 @@ const Layout = ({ children }: LayoutProps) => {
             <div className="px-2 pt-2 pb-3 space-y-1">
               {navigationItems.map((item) => {
                 const Icon = item.icon;
+                const isDisabled = !isLoggedIn && !item.guestAllowed;
                 return (
                   <button
                     key={item.name}
                     onClick={() => {
-                      navigate(item.path);
+                      handleNavigation(item);
                       setMobileMenuOpen(false);
                     }}
                     className={`flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       location.pathname === item.path
                         ? 'text-red-600 bg-red-50'
+                        : isDisabled
+                        ? 'text-gray-400 cursor-not-allowed opacity-60'
                         : 'text-gray-600 hover:text-red-600 hover:bg-red-50'
                     }`}
                   >
@@ -125,6 +142,12 @@ const Layout = ({ children }: LayoutProps) => {
       <main className="w-full">
         {children}
       </main>
+
+      {/* Guest Prompt Modal */}
+      <GuestPromptModal 
+        isOpen={showGuestPrompt} 
+        onClose={() => setShowGuestPrompt(false)} 
+      />
     </div>
   );
 };
