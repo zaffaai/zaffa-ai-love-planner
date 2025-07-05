@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
-import { Plus, Upload, Copy, Share, Heart, ExternalLink, DollarSign, Edit, Trash2, Check } from 'lucide-react';
+import { Plus, Share2, Copy, Heart, Gift, DollarSign, Clock, CheckCircle, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import Header from '@/components/Header';
 import ClaimGiftModal from '@/components/ClaimGiftModal';
 import ContributeModal from '@/components/ContributeModal';
 
@@ -25,607 +20,439 @@ interface Contributor {
 interface GiftItem {
   id: string;
   name: string;
-  image?: string;
-  quantity: number;
-  note?: string;
-  productLink?: string;
-  priority: 'low' | 'medium' | 'high';
-  enableFinancialSupport: boolean;
+  description: string;
+  imageUrl: string;
+  priority: 'Low' | 'Medium' | 'High';
+  isClaimable: boolean;
+  isContributable: boolean;
+  isClaimed: boolean;
+  goalAmount?: number;
+  currentAmount?: number;
+  contributors: Contributor[];
   instapayUsername?: string;
   mobileNumber?: string;
-  goalAmount?: number;
-  status: 'available' | 'reserved' | 'received' | 'partially_contributed' | 'fully_contributed';
-  contributors: Contributor[];
-  reservedBy?: string;
-  reservedDate?: string;
+  [key: string]: any;
 }
 
+const mockData: GiftItem[] = [
+  {
+    id: '1',
+    name: 'KitchenAid Stand Mixer',
+    description: 'A versatile and powerful mixer for all our baking needs.',
+    imageUrl: 'https://m.media-amazon.com/images/I/61wajUj49JL._AC_SL1200_.jpg',
+    priority: 'High',
+    isClaimable: true,
+    isContributable: false,
+    isClaimed: false,
+    instapayUsername: 'testinstapay',
+    mobileNumber: '01234567890',
+    contributors: [],
+  },
+  {
+    id: '2',
+    name: 'Luxury Bedding Set',
+    description: 'High-quality sheets and duvet cover for a comfortable night\'s sleep.',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0267/4993/products/WHITELINENBEDDINGSET.jpg?v=1678984194',
+    priority: 'Medium',
+    isClaimable: true,
+    isContributable: false,
+    isClaimed: true,
+    contributors: [],
+  },
+  {
+    id: '3',
+    name: 'Honeymoon Fund',
+    description: 'Help us create unforgettable memories on our dream honeymoon.',
+    imageUrl: 'https://images.unsplash.com/photo-1472552944176-1a946994c6aa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTB8fGhvbWV5bW9vbiUyMGZ1bmR8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60',
+    priority: 'High',
+    isClaimable: false,
+    isContributable: true,
+    goalAmount: 5000,
+    currentAmount: 2750,
+    contributors: [
+      { id: 'c1', name: 'John Doe', amount: 500, date: '2023-08-01', message: 'Congrats!' },
+      { id: 'c2', name: 'Jane Smith', amount: 750, date: '2023-08-05', message: 'Best wishes!' },
+      { id: 'c3', name: 'Alice Johnson', amount: 1000, date: '2023-08-10', message: 'Happy wedding!' },
+      { id: 'c4', name: 'Bob Williams', amount: 500, date: '2023-08-15', message: 'All the best!' },
+    ],
+  },
+  {
+    id: '4',
+    name: 'Espresso Machine',
+    description: 'For the love of coffee, let\'s start our mornings right.',
+    imageUrl: 'https://www.seattlecoffeegear.com/media/catalog/product/cache/1/image/900x900/9df78eab33525d08d6e5fb8d27136e95/r/a/rancilio-silvia-pro-x-black_1.jpg',
+    priority: 'Medium',
+    isClaimable: false,
+    isContributable: true,
+    goalAmount: 3000,
+    currentAmount: 1200,
+    contributors: [
+      { id: 'c5', name: 'Eve Brown', amount: 200, date: '2023-08-20', message: 'Enjoy your coffee!' },
+      { id: 'c6', name: 'Charlie Davis', amount: 1000, date: '2023-08-25', message: 'Cheers!' },
+    ],
+  },
+  {
+    id: '5',
+    name: 'Smart Home Starter Kit',
+    description: 'Automate our home with lights, security, and entertainment.',
+    imageUrl: 'https://m.media-amazon.com/images/I/71ZdlNxEJeL._AC_SL1500_.jpg',
+    priority: 'Low',
+    isClaimable: false,
+    isContributable: true,
+    goalAmount: 2000,
+    currentAmount: 500,
+    contributors: [
+      { id: 'c7', name: 'Grace Taylor', amount: 500, date: '2023-08-30', message: 'Have fun with your smart home!' },
+    ],
+  },
+];
+
 const Wishes = () => {
+  const [items, setItems] = useState<GiftItem[]>(mockData);
+  const [newItemName, setNewItemName] = useState('');
+  const [newItemDescription, setNewItemDescription] = useState('');
+  const [newItemImageUrl, setNewItemImageUrl] = useState('');
+  const [newItemPriority, setNewItemPriority] = useState<'Low' | 'Medium' | 'High'>('Medium');
+  const [isClaimable, setIsClaimable] = useState(false);
+  const [isContributable, setIsContributable] = useState(false);
+  const [editItemId, setEditItemId] = useState<string | null>(null);
+  const [editedItemName, setEditedItemName] = useState('');
+  const [editedItemDescription, setEditedItemDescription] = useState('');
+  const [editedItemImageUrl, setEditedItemImageUrl] = useState('');
+  const [editedItemPriority, setEditedItemPriority] = useState<'Low' | 'Medium' | 'High'>('Medium');
+  const [isClaimGiftModalOpen, setIsClaimGiftModalOpen] = useState(false);
+  const [selectedGiftItem, setSelectedGiftItem] = useState<GiftItem | null>(null);
+  const [isContributeModalOpen, setIsContributeModalOpen] = useState(false);
   const { toast } = useToast();
-  // Mock: Check if current user is the registry owner
-  const isOwner = true; // In real app, this would come from auth context
-  const [giftItems, setGiftItems] = useState<GiftItem[]>([
-    {
-      id: '1',
-      name: 'Coffee Machine',
-      quantity: 1,
-      note: 'We love our morning coffee!',
-      priority: 'high',
-      enableFinancialSupport: false,
-      status: 'reserved',
-      contributors: [],
-      reservedBy: 'Ahmed Mohamed',
-      reservedDate: '2024-01-15'
-    },
-    {
-      id: '2',
-      name: 'Dinner Set for 12',
-      quantity: 1,
-      note: 'Elegant white porcelain preferred',
-      priority: 'medium',
-      enableFinancialSupport: true,
-      instapayUsername: 'nada_wedding',
-      goalAmount: 5000,
-      status: 'partially_contributed',
-      contributors: [
-        { id: '1', name: 'Sarah Ali', amount: 2000, message: 'Congratulations!', date: '2024-01-10' },
-        { id: '2', name: 'Omar Hassan', amount: 1000, date: '2024-01-12' }
-      ]
-    },
-    {
-      id: '3',
-      name: 'Honeymoon Fund',
-      quantity: 1,
-      note: 'Help us create beautiful memories in Santorini',
-      priority: 'high',
-      enableFinancialSupport: true,
-      instapayUsername: 'nada_wedding',
-      mobileNumber: '+20 100 123 4567',
-      goalAmount: 15000,
-      status: 'available',
-      contributors: []
-    }
-  ]);
 
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<GiftItem | null>(null);
-  const [showClaimModal, setShowClaimModal] = useState(false);
-  const [showContributeModal, setShowContributeModal] = useState(false);
-  const [newItem, setNewItem] = useState({
-    name: '',
-    quantity: 1,
-    note: '',
-    productLink: '',
-    priority: 'medium' as const,
-    enableFinancialSupport: false,
-    instapayUsername: '',
-    mobileNumber: '',
-    goalAmount: 0
-  });
-
-  const shareableLink = 'https://zaffa.ai/u/nada/wishes';
+  const priorityColors = {
+    Low: 'bg-gray-100 text-gray-800',
+    Medium: 'bg-yellow-100 text-yellow-800', 
+    High: 'bg-red-100 text-red-800'
+  };
 
   const handleAddItem = () => {
-    if (!newItem.name.trim()) {
+    if (!newItemName.trim() || !newItemDescription.trim() || !newItemImageUrl.trim()) {
       toast({
-        title: "Error",
-        description: "Item name is required",
-        variant: "destructive"
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Please fill in all fields.'
       });
       return;
     }
 
-    const item: GiftItem = {
-      id: Date.now().toString(),
-      name: newItem.name,
-      quantity: newItem.quantity,
-      note: newItem.note,
-      productLink: newItem.productLink,
-      priority: newItem.priority,
-      enableFinancialSupport: newItem.enableFinancialSupport,
-      instapayUsername: newItem.instapayUsername,
-      mobileNumber: newItem.mobileNumber,
-      goalAmount: newItem.goalAmount,
-      status: 'available',
-      contributors: []
+    const newItem: GiftItem = {
+      id: String(Date.now()),
+      name: newItemName,
+      description: newItemDescription,
+      imageUrl: newItemImageUrl,
+      priority: newItemPriority,
+      isClaimable: isClaimable,
+      isContributable: isContributable,
+      isClaimed: false,
+      contributors: [],
     };
-
-    setGiftItems([...giftItems, item]);
-    setNewItem({
-      name: '',
-      quantity: 1,
-      note: '',
-      productLink: '',
-      priority: 'medium',
-      enableFinancialSupport: false,
-      instapayUsername: '',
-      mobileNumber: '',
-      goalAmount: 0
-    });
-    setShowAddForm(false);
-
+    setItems([...items, newItem]);
+    setNewItemName('');
+    setNewItemDescription('');
+    setNewItemImageUrl('');
+    setNewItemPriority('Medium');
+    setIsClaimable(false);
+    setIsContributable(false);
     toast({
-      title: "Success",
-      description: "Gift item added to your wishlist!",
+      title: 'Success',
+      description: 'Item added to the wishlist.'
     });
   };
 
-  const handleClaimGift = (itemId: string, claimerName: string, message?: string) => {
-    setGiftItems(items =>
-      items.map(item =>
-        item.id === itemId
-          ? { 
-              ...item, 
-              status: 'reserved' as const, 
-              reservedBy: claimerName,
-              reservedDate: new Date().toISOString().split('T')[0],
-              contributors: [...item.contributors, {
-                id: Date.now().toString(),
-                name: claimerName,
-                message,
-                date: new Date().toISOString().split('T')[0]
-              }]
-            }
-          : item
-      )
-    );
-
-    toast({
-      title: "Gift Reserved!",
-      description: "Thank you for claiming this gift. The couple will be notified!",
-    });
+  const handleEditItem = (item: GiftItem) => {
+    setEditItemId(item.id);
+    setEditedItemName(item.name);
+    setEditedItemDescription(item.description);
+    setEditedItemImageUrl(item.imageUrl);
+    setEditedItemPriority(item.priority);
   };
 
-  const handleContribute = (itemId: string, contributorName: string, amount: number, message?: string) => {
-    setGiftItems(items =>
-      items.map(item => {
-        if (item.id === itemId) {
-          const newContributors = [...item.contributors, {
-            id: Date.now().toString(),
-            name: contributorName,
-            amount,
-            message,
-            date: new Date().toISOString().split('T')[0]
-          }];
-          
-          const totalContributed = newContributors.reduce((sum, c) => sum + (c.amount || 0), 0);
-          const newStatus = totalContributed >= (item.goalAmount || 0) ? 'fully_contributed' : 'partially_contributed';
-          
-          return {
-            ...item,
-            contributors: newContributors,
-            status: newStatus as const
-          };
-        }
-        return item;
-      })
-    );
-
-    toast({
-      title: "Contribution Received!",
-      description: "Thank you for your generous contribution!",
-    });
-  };
-
-  const handleMarkReceived = (itemId: string) => {
-    setGiftItems(items =>
-      items.map(item =>
-        item.id === itemId
-          ? { ...item, status: 'received' as const }
-          : item
-      )
-    );
-
-    toast({
-      title: "Marked as Received",
-      description: "Gift has been marked as received!",
-    });
-  };
-
-  const handleDeleteItem = (itemId: string) => {
-    setGiftItems(items => items.filter(item => item.id !== itemId));
-    toast({
-      title: "Item Deleted",
-      description: "Gift item has been removed from your wishlist.",
-    });
-  };
-
-  const copyShareLink = () => {
-    navigator.clipboard.writeText(shareableLink);
-    toast({
-      title: "Link Copied!",
-      description: "Share this link with friends and family",
-    });
-  };
-
-  const shareOnWhatsApp = () => {
-    const message = `Check out our wedding wishlist: ${shareableLink}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
-  };
-
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800 border-red-200';
-      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'low': return 'bg-green-100 text-green-800 border-green-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+  const handleUpdateItem = () => {
+    if (!editedItemName.trim() || !editedItemDescription.trim() || !editedItemImageUrl.trim()) {
+       toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Please fill in all fields.'
+      });
+      return;
     }
+
+    setItems(items.map(item =>
+      item.id === editItemId
+        ? { ...item, name: editedItemName, description: editedItemDescription, imageUrl: editedItemImageUrl, priority: editedItemPriority }
+        : item
+    ));
+    setEditItemId(null);
+    toast({
+      title: 'Success',
+      description: 'Item updated successfully.'
+    });
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'available': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'reserved': return 'bg-orange-100 text-orange-800 border-orange-200';
-      case 'received': return 'bg-green-100 text-green-800 border-green-200';
-      case 'partially_contributed': return 'bg-purple-100 text-purple-800 border-purple-200';
-      case 'fully_contributed': return 'bg-green-100 text-green-800 border-green-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
-    }
+  const handleDeleteItem = (id: string) => {
+    setItems(items.filter(item => item.id !== id));
+    toast({
+      title: 'Success',
+      description: 'Item deleted from the wishlist.'
+    });
   };
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case 'available': return 'Available';
-      case 'reserved': return 'Reserved';
-      case 'received': return 'Received';
-      case 'partially_contributed': return 'Partially Contributed';
-      case 'fully_contributed': return 'Fully Contributed';
-      default: return 'Available';
-    }
+  const handleClaimGift = (item: GiftItem) => {
+    setSelectedGiftItem(item);
+    setIsClaimGiftModalOpen(true);
   };
 
-  const getTotalContributed = (contributors: Contributor[]) => {
-    return contributors.reduce((sum, contributor) => sum + (contributor.amount || 0), 0);
+  const handleContribute = (item: GiftItem) => {
+    setSelectedGiftItem(item);
+    setIsContributeModalOpen(true);
+  };
+
+  const handleConfirmClaim = (itemId: string, claimerName: string, message?: string) => {
+    setItems(items.map(item =>
+      item.id === itemId ? { ...item, isClaimed: true } : item
+    ));
+    toast({
+      title: 'Thank You!',
+      description: `Gift claimed by ${claimerName}. The couple will be notified.`
+    });
+  };
+
+  const handleContributeSubmit = (itemId: string, contributorName: string, amount: number, message?: string) => {
+    const now = new Date();
+    const dateString = now.toISOString().split('T')[0];
+
+    setItems(items.map(item => {
+      if (item.id === itemId) {
+        const updatedContributors = [...item.contributors, { id: String(Date.now()), name: contributorName, amount: amount, date: dateString, message: message }];
+        const totalContributed = updatedContributors.reduce((sum, contributor) => sum + (contributor.amount || 0), 0);
+        return { ...item, contributors: updatedContributors, currentAmount: totalContributed };
+      }
+      return item;
+    }));
+    toast({
+      title: 'Thank You!',
+      description: `Contribution of EGP ${amount} received from ${contributorName}.`
+    });
+  };
+
+  const handleCloseClaimGiftModal = () => {
+    setIsClaimGiftModalOpen(false);
+    setSelectedGiftItem(null);
+  };
+
+   const handleCloseContributeModal = () => {
+    setIsContributeModalOpen(false);
+    setSelectedGiftItem(null);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-50">
-      <Header title="Wishes & Wants" />
-      
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        {/* Header Section */}
-        <div className="text-center space-y-4">
-          <div className="flex justify-center items-center gap-2">
-            <Heart className="w-6 h-6 text-red-600" />
-            <h1 className="text-2xl font-bold text-gray-900">
-              {isOwner ? 'Our Wedding Wishlist' : 'Nada & Ahmed\'s Wedding Wishlist'}
-            </h1>
-            <Heart className="w-6 h-6 text-red-600" />
-          </div>
-          <p className="text-gray-600">
-            {isOwner 
-              ? 'Help us start our new life together with these special gifts'
-              : 'Help Nada & Ahmed start their new life together'
-            }
-          </p>
-          
-          {/* Share Section - Only show to owner */}
-          {isOwner && (
-            <div className="bg-white rounded-lg p-4 border border-pink-100">
-              <p className="text-sm text-gray-600 mb-3">Share your wishlist:</p>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <div className="flex-1 flex items-center gap-2 p-2 bg-gray-50 rounded border text-sm">
-                  <span className="truncate">{shareableLink}</span>
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={copyShareLink}>
-                    <Copy size={16} className="mr-1" />
-                    Copy
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={shareOnWhatsApp}>
-                    <Share size={16} className="mr-1" />
-                    WhatsApp
-                  </Button>
-                </div>
-              </div>
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        <h1 className="text-3xl font-bold text-gray-800 mb-6">Wishes & Wants</h1>
+
+        {/* Add New Item Form */}
+        <div className="wedding-card p-6 mb-8">
+          <h2 className="text-xl font-semibold text-gray-700 mb-4">Add New Item</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+              <Input
+                type="text"
+                placeholder="e.g., KitchenAid Mixer"
+                value={newItemName}
+                onChange={(e) => setNewItemName(e.target.value)}
+              />
             </div>
-          )}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+              <Input
+                type="text"
+                placeholder="e.g., https://example.com/mixer.jpg"
+                value={newItemImageUrl}
+                onChange={(e) => setNewItemImageUrl(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <Textarea
+              rows={3}
+              placeholder="e.g., A versatile mixer for all our baking needs."
+              value={newItemDescription}
+              onChange={(e) => setNewItemDescription(e.target.value)}
+            />
+          </div>
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+            <select
+              className="w-full p-2 border rounded-md text-sm"
+              value={newItemPriority}
+              onChange={(e) => setNewItemPriority(e.target.value as 'Low' | 'Medium' | 'High')}
+            >
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+          <div className="mt-4 flex gap-4">
+            <div>
+              <label className="inline-flex items-center">
+                <Input
+                  type="checkbox"
+                  className="mr-2"
+                  checked={isClaimable}
+                  onChange={(e) => setIsClaimable(e.target.checked)}
+                />
+                <span>Claimable</span>
+              </label>
+            </div>
+            <div>
+              <label className="inline-flex items-center">
+                <Input
+                  type="checkbox"
+                  className="mr-2"
+                  checked={isContributable}
+                  onChange={(e) => setIsContributable(e.target.checked)}
+                />
+                <span>Contributable</span>
+              </label>
+            </div>
+          </div>
+          <Button onClick={handleAddItem} className="mt-6 bg-red-600 hover:bg-red-700">Add Item</Button>
         </div>
 
-        {/* Add New Item Button - Only show to owner */}
-        {isOwner && (
-          <div className="flex justify-center">
-            <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
-              <DialogTrigger asChild>
-                <Button className="bg-red-600 hover:bg-red-700 text-white">
-                  <Plus size={16} className="mr-2" />
-                  Add Gift Item
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Add New Gift Item</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Item Name *
-                    </label>
-                    <Input
-                      value={newItem.name}
-                      onChange={(e) => setNewItem({...newItem, name: e.target.value})}
-                      placeholder="e.g., Coffee Machine"
-                    />
+        {/* Wishlist Items */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {items.map((item) => (
+            <div key={item.id} className="wedding-card p-6">
+              {editItemId === item.id ? (
+                <div>
+                  <Input
+                    type="text"
+                    className="mb-2"
+                    value={editedItemName}
+                    onChange={(e) => setEditedItemName(e.target.value)}
+                  />
+                  <Input
+                    type="text"
+                    className="mb-2"
+                    value={editedItemImageUrl}
+                    onChange={(e) => setEditedItemImageUrl(e.target.value)}
+                  />
+                  <Textarea
+                    rows={3}
+                    className="mb-2"
+                    value={editedItemDescription}
+                    onChange={(e) => setEditedItemDescription(e.target.value)}
+                  />
+                  <select
+                    className="w-full p-2 border rounded-md text-sm mb-2"
+                    value={editedItemPriority}
+                    onChange={(e) => setEditedItemPriority(e.target.value as 'Low' | 'Medium' | 'High')}
+                  >
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                  </select>
+                  <div className="flex gap-2">
+                    <Button onClick={handleUpdateItem} className="bg-blue-600 hover:bg-blue-700">Update</Button>
+                    <Button variant="outline" onClick={() => setEditItemId(null)}>Cancel</Button>
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Quantity Needed
-                    </label>
-                    <Input
-                      type="number"
-                      min="1"
-                      value={newItem.quantity}
-                      onChange={(e) => setNewItem({...newItem, quantity: parseInt(e.target.value) || 1})}
-                    />
+                </div>
+              ) : (
+                <div>
+                  <div className="relative">
+                    <img src={item.imageUrl} alt={item.name} className="w-full h-48 object-cover rounded-md mb-4" />
+                    <Badge className={`absolute top-2 right-2 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
+                      {item.priority}
+                    </Badge>
                   </div>
+                  <h2 className="text-xl font-semibold text-gray-800 mb-2">{item.name}</h2>
+                  <p className="text-gray-600 mb-4">{item.description}</p>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Priority
-                    </label>
-                    <Select value={newItem.priority} onValueChange={(value: any) => setNewItem({...newItem, priority: value})}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="low">Low</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="high">High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Note/Description
-                    </label>
-                    <Textarea
-                      value={newItem.note}
-                      onChange={(e) => setNewItem({...newItem, note: e.target.value})}
-                      placeholder="Any specific details or preferences..."
-                      rows={3}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Product Link (Optional)
-                    </label>
-                    <Input
-                      value={newItem.productLink}
-                      onChange={(e) => setNewItem({...newItem, productLink: e.target.value})}
-                      placeholder="https://..."
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                    <div>
-                      <p className="font-medium text-gray-900">Enable Financial Support?</p>
-                      <p className="text-sm text-gray-600">Allow people to contribute money instead</p>
-                    </div>
-                    <Switch
-                      checked={newItem.enableFinancialSupport}
-                      onCheckedChange={(checked) => setNewItem({...newItem, enableFinancialSupport: checked})}
-                    />
-                  </div>
-
-                  {newItem.enableFinancialSupport && (
-                    <div className="space-y-3 p-3 bg-blue-50 rounded-lg">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Goal Amount (EGP)
-                        </label>
-                        <Input
-                          type="number"
-                          value={newItem.goalAmount}
-                          onChange={(e) => setNewItem({...newItem, goalAmount: parseInt(e.target.value) || 0})}
-                          placeholder="5000"
-                        />
+                  {item.isContributable && (
+                    <div className="mb-4">
+                      <div className="flex justify-between text-sm mb-1">
+                        <span>Progress</span>
+                        <span>EGP {item.currentAmount || 0} / {item.goalAmount}</span>
                       </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          InstaPay Username
-                        </label>
-                        <Input
-                          value={newItem.instapayUsername}
-                          onChange={(e) => setNewItem({...newItem, instapayUsername: e.target.value})}
-                          placeholder="@your_instapay"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Mobile Number
-                        </label>
-                        <Input
-                          value={newItem.mobileNumber}
-                          onChange={(e) => setNewItem({...newItem, mobileNumber: e.target.value})}
-                          placeholder="+20 100 123 4567"
-                        />
-                      </div>
+                      <Progress value={(item.currentAmount || 0) / (item.goalAmount || 1) * 100} className="h-2 mb-2" />
+                      <p className="text-xs text-gray-500">
+                        EGP {item.goalAmount! - (item.currentAmount || 0)} remaining
+                      </p>
                     </div>
                   )}
 
-                  <div className="flex gap-2 pt-4">
-                    <Button onClick={handleAddItem} className="flex-1 bg-red-600 hover:bg-red-700">
-                      Add Item
-                    </Button>
-                    <Button variant="outline" onClick={() => setShowAddForm(false)} className="flex-1">
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </div>
-        )}
-
-        {/* Gift Items Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {giftItems.map((item) => (
-            <Card key={item.id} className="relative overflow-hidden">
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <CardTitle className="text-lg font-semibold text-gray-900 leading-tight">
-                    {item.name}
-                  </CardTitle>
-                  <div className="flex flex-col gap-1 ml-2">
-                    <Badge className={`${getPriorityColor(item.priority)} text-xs`}>
-                      {item.priority}
-                    </Badge>
-                    <Badge className={`${getStatusColor(item.status)} text-xs`}>
-                      {getStatusText(item.status)}
-                    </Badge>
-                  </div>
-                </div>
-              </CardHeader>
-              
-              <CardContent className="space-y-3">
-                {item.quantity > 1 && (
-                  <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
-                )}
-                
-                {item.note && (
-                  <p className="text-sm text-gray-600">{item.note}</p>
-                )}
-                
-                {item.productLink && (
-                  <a
-                    href={item.productLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-sm text-blue-600 hover:text-blue-800"
-                  >
-                    <ExternalLink size={14} className="mr-1" />
-                    View Product
-                  </a>
-                )}
-
-                {/* Financial Support Progress */}
-                {item.enableFinancialSupport && item.goalAmount && (
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Progress</span>
-                      <span>EGP {getTotalContributed(item.contributors)} / {item.goalAmount}</span>
-                    </div>
-                    <Progress 
-                      value={(getTotalContributed(item.contributors) / item.goalAmount) * 100} 
-                      className="h-2"
-                    />
-                  </div>
-                )}
-
-                {/* Contributors List - Only visible to owner */}
-                {isOwner && item.contributors.length > 0 && (
-                  <div className="bg-gray-50 p-3 rounded-lg">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Contributors:</p>
-                    {item.contributors.map((contributor) => (
-                      <div key={contributor.id} className="text-xs text-gray-600 mb-1">
-                        <span className="font-medium">{contributor.name}</span>
-                        {contributor.amount && <span> - EGP {contributor.amount}</span>}
-                        {contributor.message && <p className="italic">"{contributor.message}"</p>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="flex gap-2 pt-2">
-                  {isOwner ? (
-                    // Owner Actions
-                    <>
-                      {item.status === 'reserved' && (
-                        <Button
-                          size="sm"
-                          onClick={() => handleMarkReceived(item.id)}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                        >
-                          <Check size={14} className="mr-1" />
-                          Mark Received
-                        </Button>
-                      )}
+                  <div className="flex justify-between items-center mt-4">
+                    <div className="flex gap-2">
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => handleDeleteItem(item.id)}
-                        className="border-red-200 text-red-600 hover:bg-red-50"
+                        className="text-gray-500 hover:text-gray-700 border-gray-200"
+                        onClick={() => handleEditItem(item)}
                       >
-                        <Trash2 size={14} />
+                        <Edit className="w-4 h-4 mr-2" />
+                        Edit
                       </Button>
-                    </>
-                  ) : (
-                    // Public Visitor Actions
-                    <>
-                      {!item.enableFinancialSupport && item.status === 'available' && (
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setSelectedItem(item);
-                            setShowClaimModal(true);
-                          }}
-                          className="flex-1 bg-red-600 hover:bg-red-700 text-white"
-                        >
-                          I'll Get This!
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-red-500 hover:text-red-700 border-gray-200"
+                        onClick={() => handleDeleteItem(item.id)}
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete
+                      </Button>
+                    </div>
+
+                    <div>
+                      {item.isClaimable && !item.isClaimed && (
+                        <Button size="sm" onClick={() => handleClaimGift(item)} className="bg-red-600 hover:bg-red-700">
+                          <Gift className="w-4 h-4 mr-2" />
+                          Claim Gift
                         </Button>
                       )}
-                      
-                      {item.enableFinancialSupport && item.status !== 'fully_contributed' && (
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setSelectedItem(item);
-                            setShowContributeModal(true);
-                          }}
-                          className="flex-1 border-blue-200 text-blue-600 hover:bg-blue-50"
-                          variant="outline"
-                        >
-                          <DollarSign size={14} className="mr-1" />
+                      {item.isContributable && (
+                        <Button size="sm" onClick={() => handleContribute(item)} className="bg-blue-600 hover:bg-blue-700">
+                          <DollarSign className="w-4 h-4 mr-2" />
                           Contribute
                         </Button>
                       )}
-                    </>
-                  )}
-                </div>
-
-                {/* Payment Info for Contributors */}
-                {!isOwner && item.enableFinancialSupport && (item.instapayUsername || item.mobileNumber) && (
-                  <div className="text-xs text-gray-500 bg-blue-50 p-2 rounded">
-                    {item.instapayUsername && <p>InstaPay: {item.instapayUsername}</p>}
-                    {item.mobileNumber && <p>Mobile: {item.mobileNumber}</p>}
+                      {item.isClaimed && (
+                        <Badge className="bg-green-100 text-green-800 rounded-full px-2.5 py-0.5">
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Claimed
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+              )}
+            </div>
           ))}
         </div>
-
-        {giftItems.length === 0 && (
-          <div className="text-center py-12">
-            <Heart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No items yet</h3>
-            <p className="text-gray-600 mb-4">
-              {isOwner 
-                ? 'Start building your wishlist by adding your first item!'
-                : 'The couple hasn\'t added any items to their wishlist yet.'
-              }
-            </p>
-          </div>
-        )}
       </div>
 
-      {/* Modals */}
+      {/* Claim Gift Modal */}
       <ClaimGiftModal
-        isOpen={showClaimModal}
-        onClose={() => setShowClaimModal(false)}
-        onClaim={handleClaimGift}
-        item={selectedItem}
+        isOpen={isClaimGiftModalOpen}
+        onClose={handleCloseClaimGiftModal}
+        onClaim={handleConfirmClaim}
+        item={selectedGiftItem}
       />
 
+      {/* Contribute Modal */}
       <ContributeModal
-        isOpen={showContributeModal}
-        onClose={() => setShowContributeModal(false)}
-        onContribute={handleContribute}
-        item={selectedItem}
+        isOpen={isContributeModalOpen}
+        onClose={handleCloseContributeModal}
+        onContribute={handleContributeSubmit}
+        item={selectedGiftItem}
       />
     </div>
   );

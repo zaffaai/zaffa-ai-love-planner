@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Heart, Home, Search, Star, User, Gift } from 'lucide-react';
+import { Menu, X, Heart, Home, Search, Star, User, Gift, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CompleteProfileBanner from './CompleteProfileBanner';
 
@@ -14,7 +14,7 @@ const Layout = ({ children }: LayoutProps) => {
   const [showProfileBanner, setShowProfileBanner] = useState(true);
   const location = useLocation();
   const navigate = useNavigate();
-  const hideNavigation = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/onboarding';
+  const hideNavigation = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/onboarding' || location.pathname === '/nour';
 
   // Mock incomplete profile - in real app, this would come from user context
   const isProfileIncomplete = true;
@@ -24,6 +24,7 @@ const Layout = ({ children }: LayoutProps) => {
     { name: 'Home', path: '/', icon: Home },
     { name: 'Explore', path: '/explore', icon: Search },
     { name: 'Wishes & Wants', path: '/wishes', icon: Gift },
+    { name: 'Chat with Nour', path: '/nour', icon: MessageCircle },
     { name: 'Favorites', path: '/favorites', icon: Star },
     { name: 'Profile', path: '/profile', icon: User },
   ];

@@ -17,6 +17,7 @@ import TodoList from "./pages/TodoList";
 import Profile from "./pages/Profile";
 import Services from "./pages/Services";
 import Wishes from "./pages/Wishes";
+import Nour from "./pages/Nour";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/vendor-dashboard" element={<VendorDashboard />} />
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/wishes" element={<Wishes />} />
+            <Route path="/nour" element={<Nour />} />
             <Route path="/todo" element={<TodoList />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/services" element={<Services />} />
