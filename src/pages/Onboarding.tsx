@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useToast } from '@/hooks/use-toast';
 import { CalendarIcon, ChevronDown, ChevronUp, Heart, Sparkles } from 'lucide-react';
 import { format } from 'date-fns';
@@ -29,6 +30,9 @@ const formSchema = z.object({
   weddingVenue: z.string().optional(),
   weddingThemes: z.array(z.string()).optional(),
   preferredContact: z.enum(['whatsapp', 'email', 'phone']).optional(),
+  guestCount: z.string().optional(),
+  budgetRange: z.string().optional(),
+  dietaryNotes: z.string().optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -49,47 +53,34 @@ const Onboarding = () => {
       weddingVenue: '',
       weddingThemes: [],
       preferredContact: 'whatsapp',
+      guestCount: '',
+      budgetRange: '',
+      dietaryNotes: '',
     },
   });
 
   const egyptianCities = [
-    'Cairo',
-    'Alexandria',
-    'Giza',
-    'Luxor',
-    'Aswan',
-    'Hurghada',
-    'Sharm El Sheikh',
-    'Mansoura',
-    'Tanta',
-    'Zagazig',
-    'Ismailia',
-    'Port Said',
-    'Suez',
-    'Fayoum',
-    'Minya',
-    'Asyut',
-    'Sohag',
-    'Qena',
-    'Other'
+    'Cairo', 'Alexandria', 'Giza', 'Luxor', 'Aswan', 'Hurghada', 'Sharm El Sheikh',
+    'Mansoura', 'Tanta', 'Zagazig', 'Ismailia', 'Port Said', 'Suez', 'Fayoum',
+    'Minya', 'Asyut', 'Sohag', 'Qena', 'Other'
   ];
 
   const weddingThemes = [
-    'Classic',
-    'Modern',
-    'Boho',
-    'Fairytale',
-    'Outdoor',
-    'Traditional',
-    'Vintage',
-    'Rustic',
-    'Other'
+    'Classic', 'Modern', 'Boho', 'Fairytale', 'Outdoor', 'Traditional', 'Vintage', 'Rustic', 'Other'
+  ];
+
+  const guestCounts = [
+    '1-50', '51-100', '101-200', '201-300', '301-500', '500+'
+  ];
+
+  const budgetRanges = [
+    'Under 50,000 EGP', '50,000 - 100,000 EGP', '100,000 - 200,000 EGP', 
+    '200,000 - 500,000 EGP', '500,000+ EGP', 'Prefer not to say'
   ];
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
     
-    // Simulate API call
     setTimeout(() => {
       console.log('Profile data:', data);
       
@@ -101,6 +92,10 @@ const Onboarding = () => {
       setIsLoading(false);
       navigate('/');
     }, 1000);
+  };
+
+  const handleSkip = () => {
+    navigate('/');
   };
 
   const handleThemeChange = (theme: string, checked: boolean) => {
@@ -257,23 +252,19 @@ const Onboarding = () => {
                 />
               </div>
 
-              {/* More Details Section */}
+              {/* More Details Accordion */}
               <div className="border-t border-pink-100 pt-6">
-                <button
-                  type="button"
-                  onClick={() => setShowMoreDetails(!showMoreDetails)}
-                  className="flex items-center justify-between w-full p-4 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors"
-                >
-                  <span className="text-lg font-medium text-gray-800">Add More Details</span>
-                  {showMoreDetails ? (
-                    <ChevronUp className="w-5 h-5 text-gray-600" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-600" />
-                  )}
-                </button>
+                <Collapsible open={showMoreDetails} onOpenChange={setShowMoreDetails}>
+                  <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors">
+                    <span className="text-lg font-medium text-gray-800">Add More Details</span>
+                    {showMoreDetails ? (
+                      <ChevronUp className="w-5 h-5 text-gray-600" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-gray-600" />
+                    )}
+                  </CollapsibleTrigger>
 
-                {showMoreDetails && (
-                  <div className="mt-6 space-y-6">
+                  <CollapsibleContent className="mt-6 space-y-6">
                     <FormField
                       control={form.control}
                       name="weddingVenue"
@@ -313,6 +304,76 @@ const Onboarding = () => {
                       </div>
                     </div>
 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <FormField
+                        control={form.control}
+                        name="guestCount"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Number of Guests</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger className="border-pink-200 focus:border-red-400 focus:ring-red-400">
+                                  <SelectValue placeholder="Select guest count" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {guestCounts.map((count) => (
+                                  <SelectItem key={count} value={count}>
+                                    {count}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="budgetRange"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Budget Range</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger className="border-pink-200 focus:border-red-400 focus:ring-red-400">
+                                  <SelectValue placeholder="Select budget range" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {budgetRanges.map((range) => (
+                                  <SelectItem key={range} value={range}>
+                                    {range}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="dietaryNotes"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-gray-700 font-medium">Dietary Restrictions or Notes</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Any dietary restrictions, special requirements, or additional notes..."
+                              {...field}
+                              className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <FormField
                       control={form.control}
                       name="preferredContact"
@@ -349,18 +410,27 @@ const Onboarding = () => {
                         </FormItem>
                       )}
                     />
-                  </div>
-                )}
+                  </CollapsibleContent>
+                </Collapsible>
               </div>
 
-              {/* Submit Button */}
-              <div className="pt-6">
+              {/* Submit Buttons */}
+              <div className="pt-6 space-y-3">
                 <Button
                   type="submit"
                   disabled={isLoading}
                   className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-medium py-3 text-lg"
                 >
                   {isLoading ? 'Saving Profile...' : 'Save & Continue'}
+                </Button>
+                
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleSkip}
+                  className="w-full text-gray-600 hover:text-gray-800 py-2"
+                >
+                  Skip for Now
                 </Button>
               </div>
             </form>
