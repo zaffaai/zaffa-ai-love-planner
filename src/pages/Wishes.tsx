@@ -1,6 +1,5 @@
-
-import React, { useState } from 'react';
-import { Plus, Share2, Copy, Heart, Gift, DollarSign, Clock, CheckCircle, Edit, Trash2 } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Plus, Share2, Copy, Heart, Gift, DollarSign, Clock, CheckCircle, Edit, Trash2, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,7 +21,7 @@ interface GiftItem {
   id: string;
   name: string;
   description: string;
-  imageUrl: string;
+  imageUrl?: string;
   priority: 'Low' | 'Medium' | 'High';
   isClaimable: boolean;
   isContributable: boolean;
@@ -127,7 +126,12 @@ const Wishes = () => {
   const [isClaimGiftModalOpen, setIsClaimGiftModalOpen] = useState(false);
   const [selectedGiftItem, setSelectedGiftItem] = useState<GiftItem | null>(null);
   const [isContributeModalOpen, setIsContributeModalOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const editFileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  // Mock user state - in real app, this would come from auth context
+  const isOwner = true; // Set to false to simulate public viewer
 
   const priorityColors = {
     Low: 'bg-gray-100 text-gray-800',
@@ -135,12 +139,28 @@ const Wishes = () => {
     High: 'bg-red-100 text-red-800'
   };
 
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>, isEdit = false) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imageUrl = e.target?.result as string;
+        if (isEdit) {
+          setEditedItemImageUrl(imageUrl);
+        } else {
+          setNewItemImageUrl(imageUrl);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAddItem = () => {
-    if (!newItemName.trim() || !newItemDescription.trim() || !newItemImageUrl.trim()) {
+    if (!newItemName.trim() || !newItemDescription.trim()) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please fill in all fields.'
+        description: 'Please fill in name and description fields.'
       });
       return;
     }
@@ -149,7 +169,7 @@ const Wishes = () => {
       id: String(Date.now()),
       name: newItemName,
       description: newItemDescription,
-      imageUrl: newItemImageUrl,
+      imageUrl: newItemImageUrl || undefined,
       priority: newItemPriority,
       isClaimable: isClaimable,
       isContributable: isContributable,
@@ -163,6 +183,9 @@ const Wishes = () => {
     setNewItemPriority('Medium');
     setIsClaimable(false);
     setIsContributable(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
     toast({
       title: 'Success',
       description: 'Item added to the wishlist.'
@@ -173,12 +196,12 @@ const Wishes = () => {
     setEditItemId(item.id);
     setEditedItemName(item.name);
     setEditedItemDescription(item.description);
-    setEditedItemImageUrl(item.imageUrl);
+    setEditedItemImageUrl(item.imageUrl || '');
     setEditedItemPriority(item.priority);
   };
 
   const handleUpdateItem = () => {
-    if (!editedItemName.trim() || !editedItemDescription.trim() || !editedItemImageUrl.trim()) {
+    if (!editedItemName.trim() || !editedItemDescription.trim()) {
        toast({
         variant: 'destructive',
         title: 'Error',
@@ -189,10 +212,13 @@ const Wishes = () => {
 
     setItems(items.map(item =>
       item.id === editItemId
-        ? { ...item, name: editedItemName, description: editedItemDescription, imageUrl: editedItemImageUrl, priority: editedItemPriority }
+        ? { ...item, name: editedItemName, description: editedItemDescription, imageUrl: editedItemImageUrl || undefined, priority: editedItemPriority }
         : item
     ));
     setEditItemId(null);
+    if (editFileInputRef.current) {
+      editFileInputRef.current.value = '';
+    }
     toast({
       title: 'Success',
       description: 'Item updated successfully.'
@@ -260,82 +286,105 @@ const Wishes = () => {
       <div className="max-w-6xl mx-auto px-6 py-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-6">Wishes & Wants</h1>
 
-        {/* Add New Item Form */}
-        <div className="wedding-card p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">Add New Item</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-              <Input
-                type="text"
-                placeholder="e.g., KitchenAid Mixer"
-                value={newItemName}
-                onChange={(e) => setNewItemName(e.target.value)}
+        {/* Add New Item Form - Only show to owner */}
+        {isOwner && (
+          <div className="wedding-card p-6 mb-8">
+            <h2 className="text-xl font-semibold text-gray-700 mb-4">Add New Item</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <Input
+                  type="text"
+                  placeholder="e.g., KitchenAid Mixer"
+                  value={newItemName}
+                  onChange={(e) => setNewItemName(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Upload Image (Optional)</label>
+                <div className="flex gap-2">
+                  <Input
+                    type="file"
+                    ref={fileInputRef}
+                    accept="image/*"
+                    onChange={(e) => handleImageUpload(e)}
+                    className="flex-1"
+                  />
+                  {newItemImageUrl && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setNewItemImageUrl('');
+                        if (fileInputRef.current) fileInputRef.current.value = '';
+                      }}
+                    >
+                      <X size={16} />
+                    </Button>
+                  )}
+                </div>
+                {newItemImageUrl && (
+                  <div className="mt-2">
+                    <img src={newItemImageUrl} alt="Preview" className="w-20 h-20 object-cover rounded-md" />
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <Textarea
+                rows={3}
+                placeholder="e.g., A versatile mixer for all our baking needs."
+                value={newItemDescription}
+                onChange={(e) => setNewItemDescription(e.target.value)}
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-              <Input
-                type="text"
-                placeholder="e.g., https://example.com/mixer.jpg"
-                value={newItemImageUrl}
-                onChange={(e) => setNewItemImageUrl(e.target.value)}
-              />
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+              <select
+                className="w-full p-2 border rounded-md text-sm"
+                value={newItemPriority}
+                onChange={(e) => setNewItemPriority(e.target.value as 'Low' | 'Medium' | 'High')}
+              >
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
             </div>
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-            <Textarea
-              rows={3}
-              placeholder="e.g., A versatile mixer for all our baking needs."
-              value={newItemDescription}
-              onChange={(e) => setNewItemDescription(e.target.value)}
-            />
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select
-              className="w-full p-2 border rounded-md text-sm"
-              value={newItemPriority}
-              onChange={(e) => setNewItemPriority(e.target.value as 'Low' | 'Medium' | 'High')}
-            >
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-            </select>
-          </div>
-          <div className="mt-4 flex gap-4">
-            <div>
-              <label className="inline-flex items-center">
-                <Input
-                  type="checkbox"
-                  className="mr-2"
-                  checked={isClaimable}
-                  onChange={(e) => setIsClaimable(e.target.checked)}
-                />
-                <span>Claimable</span>
-              </label>
+            <div className="mt-4 flex gap-4">
+              <div>
+                <label className="inline-flex items-center">
+                  <Input
+                    type="checkbox"
+                    className="mr-2"
+                    checked={isClaimable}
+                    onChange={(e) => setIsClaimable(e.target.checked)}
+                  />
+                  <span>Claimable</span>
+                </label>
+              </div>
+              <div>
+                <label className="inline-flex items-center">
+                  <Input
+                    type="checkbox"
+                    className="mr-2"
+                    checked={isContributable}
+                    onChange={(e) => setIsContributable(e.target.checked)}
+                  />
+                  <span>Contributable</span>
+                </label>
+              </div>
             </div>
-            <div>
-              <label className="inline-flex items-center">
-                <Input
-                  type="checkbox"
-                  className="mr-2"
-                  checked={isContributable}
-                  onChange={(e) => setIsContributable(e.target.checked)}
-                />
-                <span>Contributable</span>
-              </label>
-            </div>
+            <Button onClick={handleAddItem} className="mt-6 bg-red-600 hover:bg-red-700">Add Item</Button>
           </div>
-          <Button onClick={handleAddItem} className="mt-6 bg-red-600 hover:bg-red-700">Add Item</Button>
-        </div>
+        )}
 
         {/* Wishlist Items */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map((item) => (
             <div key={item.id} className="wedding-card p-6">
-              {editItemId === item.id ? (
+              {editItemId === item.id && isOwner ? (
                 <div>
                   <Input
                     type="text"
@@ -343,12 +392,18 @@ const Wishes = () => {
                     value={editedItemName}
                     onChange={(e) => setEditedItemName(e.target.value)}
                   />
-                  <Input
-                    type="text"
-                    className="mb-2"
-                    value={editedItemImageUrl}
-                    onChange={(e) => setEditedItemImageUrl(e.target.value)}
-                  />
+                  <div className="mb-2">
+                    <Input
+                      type="file"
+                      ref={editFileInputRef}
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, true)}
+                      className="mb-1"
+                    />
+                    {editedItemImageUrl && (
+                      <img src={editedItemImageUrl} alt="Preview" className="w-20 h-20 object-cover rounded-md" />
+                    )}
+                  </div>
                   <Textarea
                     rows={3}
                     className="mb-2"
@@ -372,7 +427,9 @@ const Wishes = () => {
               ) : (
                 <div>
                   <div className="relative">
-                    <img src={item.imageUrl} alt={item.name} className="w-full h-48 object-cover rounded-md mb-4" />
+                    {item.imageUrl && (
+                      <img src={item.imageUrl} alt={item.name} className="w-full h-48 object-cover rounded-md mb-4" />
+                    )}
                     <Badge className={`absolute top-2 right-2 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
                       {item.priority}
                     </Badge>
@@ -393,36 +450,53 @@ const Wishes = () => {
                     </div>
                   )}
 
-                  <div className="flex justify-between items-center mt-4">
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-gray-500 hover:text-gray-700 border-gray-200"
-                        onClick={() => handleEditItem(item)}
-                      >
-                        <Edit className="w-4 h-4 mr-2" />
-                        Edit
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-red-500 hover:text-red-700 border-gray-200"
-                        onClick={() => handleDeleteItem(item.id)}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Delete
-                      </Button>
+                  {/* Show contributors list to owner */}
+                  {isOwner && item.contributors.length > 0 && (
+                    <div className="mb-4 p-3 bg-gray-50 rounded-md">
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">Contributors:</h4>
+                      {item.contributors.map((contributor) => (
+                        <div key={contributor.id} className="text-xs text-gray-600 mb-1">
+                          {contributor.name} {contributor.amount && `- EGP ${contributor.amount}`}
+                          {contributor.message && <span className="italic"> - "{contributor.message}"</span>}
+                        </div>
+                      ))}
                     </div>
+                  )}
+
+                  <div className="flex justify-between items-center mt-4">
+                    {isOwner ? (
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-gray-500 hover:text-gray-700 border-gray-200"
+                          onClick={() => handleEditItem(item)}
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="text-red-500 hover:text-red-700 border-gray-200"
+                          onClick={() => handleDeleteItem(item.id)}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete
+                        </Button>
+                      </div>
+                    ) : (
+                      <div />
+                    )}
 
                     <div>
-                      {item.isClaimable && !item.isClaimed && (
+                      {!isOwner && item.isClaimable && !item.isClaimed && (
                         <Button size="sm" onClick={() => handleClaimGift(item)} className="bg-red-600 hover:bg-red-700">
                           <Gift className="w-4 h-4 mr-2" />
-                          Claim Gift
+                          I'll Get This!
                         </Button>
                       )}
-                      {item.isContributable && (
+                      {!isOwner && item.isContributable && (item.currentAmount || 0) < (item.goalAmount || 0) && (
                         <Button size="sm" onClick={() => handleContribute(item)} className="bg-blue-600 hover:bg-blue-700">
                           <DollarSign className="w-4 h-4 mr-2" />
                           Contribute
@@ -431,7 +505,13 @@ const Wishes = () => {
                       {item.isClaimed && (
                         <Badge className="bg-green-100 text-green-800 rounded-full px-2.5 py-0.5">
                           <CheckCircle className="w-4 h-4 mr-2" />
-                          Claimed
+                          {isOwner ? 'Claimed' : 'Reserved'}
+                        </Badge>
+                      )}
+                      {item.isContributable && (item.currentAmount || 0) >= (item.goalAmount || 0) && (
+                        <Badge className="bg-green-100 text-green-800 rounded-full px-2.5 py-0.5">
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Fully Funded
                         </Badge>
                       )}
                     </div>

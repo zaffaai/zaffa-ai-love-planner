@@ -1,27 +1,29 @@
 
 import React, { useState } from 'react';
-import { User, Heart, CheckSquare, Calendar, Pencil } from 'lucide-react';
+import { User, Heart, CheckSquare, Calendar, Pencil, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 import AvatarSelector from '@/components/AvatarSelector';
 
 const Profile = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [userInfo, setUserInfo] = useState({
-    name: 'Sarah Johnson',
-    email: 'sarah.johnson@email.com',
+    name: 'Noreen Ahmed',
+    email: 'noreen.ahmed@email.com',
     role: 'Bride',
-    weddingDate: '2024-09-15',
+    weddingDate: '2025-07-23',
     avatar: 'bride'
   });
 
   // Mock data - in a real app, this would come from state management
-  const favoriteVendorsCount = 7; // This should match Favorites page
-  const completedTasksCount = 3; // This should match TodoList page completed tasks
+  const favoriteVendorsCount = 7;
+  const completedTasksCount = 3;
 
   const roleOptions = [
     'Bride',
@@ -38,7 +40,19 @@ const Profile = () => {
 
   const handleSave = () => {
     setIsEditing(false);
-    // Here you would typically save to a backend
+    toast({
+      title: "Profile Updated",
+      description: "Your profile has been successfully updated.",
+    });
+  };
+
+  const handleSignOut = () => {
+    toast({
+      title: "Signed Out",
+      description: "You have been successfully signed out.",
+    });
+    // In a real app, this would clear auth state
+    navigate('/explore'); // Redirect to guest view
   };
 
   const getAvatarEmoji = (avatarId: string) => {
@@ -72,8 +86,13 @@ const Profile = () => {
         <div className="space-y-8">
           {/* Profile Header */}
           <div className="wedding-card p-8 text-center">
-            <div className="w-32 h-32 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-6 text-6xl">
-              {getAvatarEmoji(userInfo.avatar)}
+            <div className="w-32 h-32 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full overflow-hidden mx-auto mb-6">
+              {/* Realistic Egyptian bride photo */}
+              <img 
+                src="https://images.unsplash.com/photo-1494790108755-2616c75896ce?w=128&h=128&fit=crop&crop=face&q=80"
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
             </div>
             
             {isEditing ? (
@@ -166,7 +185,7 @@ const Profile = () => {
               </div>
               <div>
                 <Label className="text-gray-600 text-lg">Days Until Wedding</Label>
-                <p className="font-medium text-rose-500 text-xl">127 days to go!</p>
+                <p className="font-medium text-rose-500 text-xl">18 days to go!</p>
               </div>
             </div>
           </div>
@@ -200,8 +219,10 @@ const Profile = () => {
             </Button>
             <Button 
               variant="outline" 
-              className="w-full border-gray-200 text-gray-600 hover:bg-gray-50 py-3 text-lg"
+              onClick={handleSignOut}
+              className="w-full border-gray-200 text-gray-600 hover:bg-gray-50 py-3 text-lg flex items-center justify-center gap-2"
             >
+              <LogOut size={18} />
               Sign Out
             </Button>
           </div>
