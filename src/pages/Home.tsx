@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Calendar, MapPin, Gift, Heart, Bot, Sparkles, X } from 'lucide-react';
@@ -10,7 +9,6 @@ const Home = () => {
   const navigate = useNavigate();
   const [showWishlist, setShowWishlist] = useState(true);
   const [showNour, setShowNour] = useState(true);
-  const [favoriteVendors, setFavoriteVendors] = useState<number[]>([2, 7]);
 
   const quickActions = [
     { icon: Search, label: 'Find Vendors', action: () => navigate('/explore') },
@@ -21,102 +19,34 @@ const Home = () => {
   const featuredVendors = [
     {
       id: 1,
-      name: 'Zeinab Makeup Artistry',
-      category: 'Makeup Artist',
+      name: 'Elegant Events Co.',
+      category: 'Wedding Planner',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&h=250&fit=crop&q=80',
+      image: 'https://images.unsplash.com/photo-1649972904349-6e44c42644a7?w=400&h=250&fit=crop',
+      isFavorite: false
     },
     {
       id: 2,
-      name: 'Ahmed Lens Studio',
-      category: 'Photographer',
+      name: 'Bloom & Blossom',
+      category: 'Florist',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&h=250&fit=crop&q=80',
+      image: 'https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&h=250&fit=crop',
+      isFavorite: true
     },
     {
       id: 3,
-      name: 'Noura Events',
-      category: 'Wedding Planner',
+      name: 'Perfect Shots Studio',
+      category: 'Photographer',
       city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=400&h=250&fit=crop&q=80',
-    }
-  ];
-
-  const recentlyAddedVendors = [
-    {
-      id: 4,
-      name: 'Yasmin Floral Design',
-      category: 'Florist',
-      city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=400&h=250&fit=crop&q=80',
-    },
-    {
-      id: 5,
-      name: 'Omar Wedding Venues',
-      category: 'Venue',
-      city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1519167758481-83f29c7c8dc8?w=400&h=250&fit=crop&q=80',
-    },
-    {
-      id: 6,
-      name: 'Layla Couture',
-      category: 'Bridal Wear',
-      city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1594736797933-d0401ba2a65a?w=400&h=250&fit=crop&q=80',
-    },
-    {
-      id: 7,
-      name: 'Khalid Sound & Light',
-      category: 'DJ & Entertainment',
-      city: 'Alexandria',
-      image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=400&h=250&fit=crop&q=80',
+      image: 'https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=250&fit=crop',
+      isFavorite: false
     }
   ];
 
   const toggleFavorite = (vendorId: number) => {
-    setFavoriteVendors(prev => 
-      prev.includes(vendorId) 
-        ? prev.filter(id => id !== vendorId)
-        : [...prev, vendorId]
-    );
+    // Handle favorite toggle logic here
+    console.log('Toggle favorite for vendor:', vendorId);
   };
-
-  const VendorCard = ({ vendor, isFavorite }: { vendor: any, isFavorite: boolean }) => (
-    <div className="wedding-card overflow-hidden hover:shadow-lg transition-all duration-200 relative">
-      <div className="relative">
-        <img
-          src={vendor.image}
-          alt={vendor.name}
-          className="w-full h-48 object-cover cursor-pointer"
-          onClick={() => navigate(`/vendor/${vendor.id}`)}
-        />
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleFavorite(vendor.id);
-          }}
-          className="absolute top-3 right-3 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
-        >
-          <Heart 
-            size={18} 
-            className={`${isFavorite ? 'text-red-600 fill-current' : 'text-gray-400'}`} 
-          />
-        </button>
-      </div>
-      
-      <div 
-        className="p-6 cursor-pointer"
-        onClick={() => navigate(`/vendor/${vendor.id}`)}
-      >
-        <h4 className="text-xl font-semibold text-gray-900 mb-2">{vendor.name}</h4>
-        <p className="text-red-600 font-medium mb-2">{vendor.category}</p>
-        <div className="flex items-center gap-2 text-gray-600">
-          <MapPin size={16} />
-          {vendor.city}
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen">
@@ -250,33 +180,40 @@ const Home = () => {
             <CarouselContent>
               {featuredVendors.map((vendor) => (
                 <CarouselItem key={vendor.id} className="md:basis-1/2 lg:basis-1/3">
-                  <VendorCard vendor={vendor} isFavorite={favoriteVendors.includes(vendor.id)} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
-        </div>
-
-        {/* Recently Added Vendors */}
-        <div>
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-semibold text-gray-900">Recently Added Vendors</h3>
-            <Button 
-              variant="ghost" 
-              onClick={() => navigate('/explore')}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-            >
-              See All
-            </Button>
-          </div>
-          
-          <Carousel className="w-full">
-            <CarouselContent>
-              {recentlyAddedVendors.map((vendor) => (
-                <CarouselItem key={vendor.id} className="md:basis-1/2 lg:basis-1/3">
-                  <VendorCard vendor={vendor} isFavorite={favoriteVendors.includes(vendor.id)} />
+                  <div className="wedding-card overflow-hidden hover:shadow-lg transition-all duration-200 relative">
+                    <div className="relative">
+                      <img
+                        src={vendor.image}
+                        alt={vendor.name}
+                        className="w-full h-48 object-cover cursor-pointer"
+                        onClick={() => navigate(`/vendor/${vendor.id}`)}
+                      />
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(vendor.id);
+                        }}
+                        className="absolute top-3 right-3 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors"
+                      >
+                        <Heart 
+                          size={18} 
+                          className={`${vendor.isFavorite ? 'text-red-600 fill-current' : 'text-gray-400'}`} 
+                        />
+                      </button>
+                    </div>
+                    
+                    <div 
+                      className="p-6 cursor-pointer"
+                      onClick={() => navigate(`/vendor/${vendor.id}`)}
+                    >
+                      <h4 className="text-xl font-semibold text-gray-900 mb-2">{vendor.name}</h4>
+                      <p className="text-red-600 font-medium mb-2">{vendor.category}</p>
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <MapPin size={16} />
+                        {vendor.city}
+                      </div>
+                    </div>
+                  </div>
                 </CarouselItem>
               ))}
             </CarouselContent>
