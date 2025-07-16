@@ -13,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { CalendarIcon, ChevronDown, ChevronUp, Heart, Sparkles } from 'lucide-react';
+import { CalendarIcon, ChevronDown, Heart, Sparkles, Upload, X, Info } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +28,8 @@ const formSchema = z.object({
     required_error: 'Wedding date is required',
   }),
   partnerName: z.string().optional(),
+  profilePicture: z.string().optional(),
+  allowVendorContact: z.boolean().default(false),
   weddingVenue: z.string().optional(),
   weddingThemes: z.array(z.string()).optional(),
   preferredContact: z.enum(['whatsapp', 'email', 'phone']).optional(),
@@ -40,8 +43,8 @@ type FormData = z.infer<typeof formSchema>;
 const Onboarding = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -50,6 +53,8 @@ const Onboarding = () => {
       phoneNumber: '',
       city: '',
       partnerName: '',
+      profilePicture: '',
+      allowVendorContact: false,
       weddingVenue: '',
       weddingThemes: [],
       preferredContact: 'whatsapp',
@@ -78,11 +83,40 @@ const Onboarding = () => {
     '200,000 - 500,000 EGP', '500,000+ EGP', 'Prefer not to say'
   ];
 
+  const defaultAvatars = [
+    '👰', '🤵', '💐', '💍', '👗', '🤴', '👸', '🌹', '💕', '🎉'
+  ];
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && (file.type === 'image/jpeg' || file.type === 'image/png')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        setProfileImage(result);
+        form.setValue('profilePicture', result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setProfileImage(null);
+    const randomAvatar = defaultAvatars[Math.floor(Math.random() * defaultAvatars.length)];
+    form.setValue('profilePicture', randomAvatar);
+  };
+
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
     
     setTimeout(() => {
       console.log('Profile data:', data);
+      
+      // Store profile data in localStorage for demo purposes
+      localStorage.setItem('userProfile', JSON.stringify({
+        ...data,
+        profilePicture: profileImage || defaultAvatars[0]
+      }));
       
       toast({
         title: "Profile Completed! 🎉",
@@ -125,6 +159,43 @@ const Onboarding = () => {
         <div className="wedding-card p-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Profile Picture Section */}
+              <div className="flex justify-center mb-6">
+                <div className="relative">
+                  <Avatar className="w-24 h-24">
+                    <AvatarImage src={profileImage || undefined} />
+                    <AvatarFallback className="bg-rose-100 text-rose-600 text-2xl">
+                      {form.watch('profilePicture') || '👤'}
+                    </AvatarFallback>
+                  </Avatar>
+                  
+                  <div className="absolute -bottom-2 -right-2 flex gap-1">
+                    <label htmlFor="profile-upload" className="cursor-pointer">
+                      <div className="bg-rose-500 text-white p-2 rounded-full hover:bg-rose-600 transition-colors">
+                        <Upload className="w-4 h-4" />
+                      </div>
+                      <input
+                        id="profile-upload"
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    
+                    {profileImage && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        className="bg-gray-500 text-white p-2 rounded-full hover:bg-gray-600 transition-colors"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               {/* Required Fields */}
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -164,6 +235,37 @@ const Onboarding = () => {
                     )}
                   />
                 </div>
+
+                {/* Vendor Contact Permission */}
+                <FormField
+                  control={form.control}
+                  name="allowVendorContact"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border border-pink-200 p-4 bg-rose-50">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          className="border-pink-300 data-[state=checked]:bg-red-600 data-[state=checked]:border-red-600"
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel className="text-sm font-medium flex items-center gap-2">
+                          Allow vendors to view my contact details and get in touch with me
+                          <div className="relative group">
+                            <Info className="w-4 h-4 text-gray-400 cursor-help" />
+                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-10">
+                              This helps vendors reach out with personalized support and offers
+                            </div>
+                          </div>
+                        </FormLabel>
+                        <p className="text-xs text-gray-600">
+                          This helps vendors reach out with personalized support and offers.
+                        </p>
+                      </div>
+                    </FormItem>
+                  )}
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField
@@ -252,79 +354,121 @@ const Onboarding = () => {
                 />
               </div>
 
-              {/* More Details Accordion */}
+              {/* Optional Details Accordion */}
               <div className="border-t border-pink-100 pt-6">
-                <Collapsible open={showMoreDetails} onOpenChange={setShowMoreDetails}>
-                  <CollapsibleTrigger className="flex items-center justify-between w-full p-4 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors">
-                    <span className="text-lg font-medium text-gray-800">Add More Details</span>
-                    {showMoreDetails ? (
-                      <ChevronUp className="w-5 h-5 text-gray-600" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-600" />
-                    )}
-                  </CollapsibleTrigger>
+                <Accordion type="single" collapsible className="w-full">
+                  <AccordionItem value="optional-details" className="border-none">
+                    <AccordionTrigger className="flex items-center justify-between w-full p-4 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors hover:no-underline">
+                      <span className="text-lg font-medium text-gray-800 flex items-center gap-2">
+                        <span>+</span> Add Optional Info
+                      </span>
+                    </AccordionTrigger>
 
-                  <CollapsibleContent className="mt-6 space-y-6">
-                    <FormField
-                      control={form.control}
-                      name="weddingVenue"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Wedding Venue</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Your wedding venue"
-                              {...field}
-                              className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    <AccordionContent className="mt-6 space-y-6 bg-gray-50 p-6 rounded-lg">
+                      <FormField
+                        control={form.control}
+                        name="weddingVenue"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Wedding Venue</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="Your wedding venue"
+                                {...field}
+                                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                    <div>
-                      <FormLabel className="text-gray-700 font-medium mb-4 block">Wedding Theme / Style</FormLabel>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        {weddingThemes.map((theme) => (
-                          <div key={theme} className="flex items-center space-x-2">
-                            <Checkbox
-                              id={theme}
-                              onCheckedChange={(checked) => handleThemeChange(theme, checked as boolean)}
-                              className="border-pink-300 data-[state=checked]:bg-red-600 data-[state=checked]:border-red-600"
-                            />
-                            <label
-                              htmlFor={theme}
-                              className="text-sm font-medium text-gray-700 cursor-pointer"
-                            >
-                              {theme}
-                            </label>
-                          </div>
-                        ))}
+                      <div>
+                        <FormLabel className="text-gray-700 font-medium mb-4 block">Wedding Theme / Style</FormLabel>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                          {weddingThemes.map((theme) => (
+                            <div key={theme} className="flex items-center space-x-2">
+                              <Checkbox
+                                id={theme}
+                                onCheckedChange={(checked) => handleThemeChange(theme, checked as boolean)}
+                                className="border-pink-300 data-[state=checked]:bg-red-600 data-[state=checked]:border-red-600"
+                              />
+                              <label
+                                htmlFor={theme}
+                                className="text-sm font-medium text-gray-700 cursor-pointer"
+                              >
+                                {theme}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <FormField
+                          control={form.control}
+                          name="guestCount"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Number of Guests</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-pink-200 focus:border-red-400 focus:ring-red-400">
+                                    <SelectValue placeholder="Select guest count" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {guestCounts.map((count) => (
+                                    <SelectItem key={count} value={count}>
+                                      {count}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="budgetRange"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Budget Range</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-pink-200 focus:border-red-400 focus:ring-red-400">
+                                    <SelectValue placeholder="Select budget range" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {budgetRanges.map((range) => (
+                                    <SelectItem key={range} value={range}>
+                                      {range}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
                       <FormField
                         control={form.control}
-                        name="guestCount"
+                        name="dietaryNotes"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-gray-700 font-medium">Number of Guests</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="border-pink-200 focus:border-red-400 focus:ring-red-400">
-                                  <SelectValue placeholder="Select guest count" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {guestCounts.map((count) => (
-                                  <SelectItem key={count} value={count}>
-                                    {count}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <FormLabel className="text-gray-700 font-medium">Dietary Restrictions or Notes</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Any dietary restrictions, special requirements, or additional notes..."
+                                {...field}
+                                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -332,86 +476,43 @@ const Onboarding = () => {
 
                       <FormField
                         control={form.control}
-                        name="budgetRange"
+                        name="preferredContact"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-gray-700 font-medium">Budget Range</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className="border-pink-200 focus:border-red-400 focus:ring-red-400">
-                                  <SelectValue placeholder="Select budget range" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {budgetRanges.map((range) => (
-                                  <SelectItem key={range} value={range}>
-                                    {range}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <FormLabel className="text-gray-700 font-medium">Preferred Contact Method</FormLabel>
+                            <FormControl>
+                              <RadioGroup
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                className="flex flex-col space-y-2 mt-2"
+                              >
+                                <div className="flex items-center space-x-2">
+                                  <RadioGroupItem value="whatsapp" id="whatsapp" className="border-pink-300 text-red-600" />
+                                  <label htmlFor="whatsapp" className="text-sm font-medium text-gray-700 cursor-pointer">
+                                    WhatsApp
+                                  </label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  <RadioGroupItem value="email" id="email" className="border-pink-300 text-red-600" />
+                                  <label htmlFor="email" className="text-sm font-medium text-gray-700 cursor-pointer">
+                                    Email
+                                  </label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  <RadioGroupItem value="phone" id="phone" className="border-pink-300 text-red-600" />
+                                  <label htmlFor="phone" className="text-sm font-medium text-gray-700 cursor-pointer">
+                                    Phone Call
+                                  </label>
+                                </div>
+                              </RadioGroup>
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                    </div>
-
-                    <FormField
-                      control={form.control}
-                      name="dietaryNotes"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Dietary Restrictions or Notes</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Any dietary restrictions, special requirements, or additional notes..."
-                              {...field}
-                              className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="preferredContact"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Preferred Contact Method</FormLabel>
-                          <FormControl>
-                            <RadioGroup
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}
-                              className="flex flex-col space-y-2 mt-2"
-                            >
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="whatsapp" id="whatsapp" className="border-pink-300 text-red-600" />
-                                <label htmlFor="whatsapp" className="text-sm font-medium text-gray-700 cursor-pointer">
-                                  WhatsApp
-                                </label>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="email" id="email" className="border-pink-300 text-red-600" />
-                                <label htmlFor="email" className="text-sm font-medium text-gray-700 cursor-pointer">
-                                  Email
-                                </label>
-                              </div>
-                              <div className="flex items-center space-x-2">
-                                <RadioGroupItem value="phone" id="phone" className="border-pink-300 text-red-600" />
-                                <label htmlFor="phone" className="text-sm font-medium text-gray-700 cursor-pointer">
-                                  Phone Call
-                                </label>
-                              </div>
-                            </RadioGroup>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </CollapsibleContent>
-                </Collapsible>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
               </div>
 
               {/* Submit Buttons */}
