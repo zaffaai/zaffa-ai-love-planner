@@ -147,9 +147,11 @@ const Onboarding = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex justify-center items-center gap-2 mb-4">
-            <Sparkles className="w-8 h-8 text-rose-500" />
-            <Heart className="w-10 h-10 text-red-600" />
-            <Sparkles className="w-8 h-8 text-rose-500" />
+            <img 
+              src="/lovable-uploads/b612e1f4-7718-472a-8702-9ffa932b7195.png" 
+              alt="Zaffa AI Logo" 
+              className="w-16 h-16 object-contain"
+            />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Let's Complete Your Profile!</h1>
           <p className="text-gray-600 text-lg">Help us personalize your wedding planning experience</p>
