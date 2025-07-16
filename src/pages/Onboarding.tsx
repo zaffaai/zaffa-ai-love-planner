@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -35,7 +36,6 @@ const formSchema = z.object({
   guestCount: z.string().optional(),
   budgetRange: z.string().optional(),
   dietaryNotes: z.string().optional(),
-  zapierWebhook: z.string().url().optional().or(z.literal('')),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -61,7 +61,6 @@ const Onboarding = () => {
       guestCount: '',
       budgetRange: '',
       dietaryNotes: '',
-      zapierWebhook: '',
     },
   });
 
@@ -107,57 +106,8 @@ const Onboarding = () => {
     form.setValue('profilePicture', randomAvatar);
   };
 
-  const sendToGoogleSheets = async (data: FormData) => {
-    const webhookUrl = data.zapierWebhook;
-    if (!webhookUrl) return;
-
-    try {
-      const payload = {
-        fullName: data.fullName,
-        phoneNumber: data.phoneNumber,
-        city: data.city,
-        weddingDate: data.weddingDate.toISOString(),
-        partnerName: data.partnerName || '',
-        allowVendorContact: data.allowVendorContact,
-        weddingVenue: data.weddingVenue || '',
-        weddingThemes: data.weddingThemes?.join(', ') || '',
-        preferredContact: data.preferredContact || '',
-        guestCount: data.guestCount || '',
-        budgetRange: data.budgetRange || '',
-        dietaryNotes: data.dietaryNotes || '',
-        submittedAt: new Date().toISOString(),
-      };
-
-      await fetch(webhookUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        mode: 'no-cors',
-        body: JSON.stringify(payload),
-      });
-
-      toast({
-        title: "Data sent to Google Sheets!",
-        description: "Your information has been saved to the spreadsheet.",
-      });
-    } catch (error) {
-      console.error('Error sending to Google Sheets:', error);
-      toast({
-        title: "Warning",
-        description: "Profile saved locally, but couldn't send to Google Sheets.",
-        variant: "default",
-      });
-    }
-  };
-
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
-    
-    // Send to Google Sheets if webhook URL is provided
-    if (data.zapierWebhook) {
-      await sendToGoogleSheets(data);
-    }
     
     setTimeout(() => {
       console.log('Profile data:', data);
@@ -211,31 +161,6 @@ const Onboarding = () => {
         <div className="wedding-card p-8">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Google Sheets Integration */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                <h3 className="text-sm font-medium text-blue-900 mb-2">Google Sheets Integration (Optional)</h3>
-                <FormField
-                  control={form.control}
-                  name="zapierWebhook"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-blue-700 text-sm">Zapier Webhook URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://hooks.zapier.com/hooks/catch/..."
-                          {...field}
-                          className="border-blue-200 focus:border-blue-400 focus:ring-blue-400 text-sm"
-                        />
-                      </FormControl>
-                      <p className="text-xs text-blue-600 mt-1">
-                        Add your Zapier webhook URL to automatically save form data to Google Sheets
-                      </p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
               {/* Profile Picture Section */}
               <div className="flex justify-center mb-6">
                 <div className="relative">
