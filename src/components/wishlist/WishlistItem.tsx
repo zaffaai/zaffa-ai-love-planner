@@ -24,6 +24,7 @@ interface GiftItem {
   isClaimable: boolean;
   isContributable: boolean;
   isClaimed: boolean;
+  isCompleted?: boolean;
   goalAmount?: number;
   currentAmount?: number;
   contributors: Contributor[];
@@ -40,9 +41,10 @@ interface WishlistItemProps {
   onDelete: (id: string) => void;
   onClaim: (item: GiftItem) => void;
   onContribute: (item: GiftItem) => void;
+  onMarkComplete?: (id: string) => void;
 }
 
-const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContribute }: WishlistItemProps) => {
+const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContribute, onMarkComplete }: WishlistItemProps) => {
   const priorityColors = {
     Low: 'bg-gray-100 text-gray-800',
     Medium: 'bg-yellow-100 text-yellow-800',
@@ -60,28 +62,40 @@ const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContri
   const imageUrl = getImageUrl(item);
 
   return (
-    <div className="wedding-card p-6">
+    <div className={`wedding-card p-6 ${item.isCompleted ? 'opacity-75 bg-gray-50' : ''}`}>
       {imageUrl && (
         <div className="relative mb-4">
           <img 
             src={imageUrl} 
             alt={item.name} 
-            className="w-full h-48 object-cover rounded-md" 
+            className={`w-full h-48 object-cover rounded-md ${item.isCompleted ? 'grayscale' : ''}`} 
           />
           <Badge className={`absolute top-2 right-2 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
             {item.priority}
           </Badge>
+          {item.isCompleted && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-20 rounded-md">
+              <CheckCircle className="w-12 h-12 text-green-500 bg-white rounded-full p-1" />
+            </div>
+          )}
         </div>
       )}
       
       {!imageUrl && (
-        <Badge className={`mb-4 rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
-          {item.priority}
-        </Badge>
+        <div className="mb-4 flex items-center gap-2">
+          <Badge className={`rounded-full px-2.5 py-0.5 shadow-md ${priorityColors[item.priority]}`}>
+            {item.priority}
+          </Badge>
+          {item.isCompleted && (
+            <CheckCircle className="w-5 h-5 text-green-500" />
+          )}
+        </div>
       )}
       
       <div className="flex items-start justify-between mb-2">
-        <h2 className="text-xl font-semibold text-gray-800">{item.name}</h2>
+        <h2 className={`text-xl font-semibold text-gray-800 ${item.isCompleted ? 'line-through text-gray-500' : ''}`}>
+          {item.isCompleted && '✅ '}{item.name}
+        </h2>
         {item.isClaimed && (
           <Badge className="bg-green-100 text-green-800 rounded-full px-2.5 py-0.5">
             <CheckCircle className="w-4 h-4 mr-1" />
@@ -148,14 +162,15 @@ const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContri
         )}
       </div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap gap-2 justify-between items-start">
         {isOwner ? (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               variant="outline"
               className="text-gray-500 hover:text-gray-700 border-gray-200"
               onClick={() => onEdit(item)}
+              disabled={item.isCompleted}
             >
               <Edit className="w-4 h-4 mr-2" />
               Edit
@@ -169,19 +184,21 @@ const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContri
               <Trash2 className="w-4 h-4 mr-2" />
               Delete
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="text-green-600 hover:text-green-700 border-gray-200"
-              onClick={() => {/* TODO: Implement mark as complete */}}
-            >
-              <CheckCircle className="w-4 h-4 mr-2" />
-              Mark Complete
-            </Button>
+            {!item.isCompleted && onMarkComplete && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-green-600 hover:text-green-700 border-gray-200"
+                onClick={() => onMarkComplete(item.id)}
+              >
+                <CheckCircle className="w-4 h-4 mr-2" />
+                Mark Complete
+              </Button>
+            )}
           </div>
         ) : (
-          <div className="flex gap-2">
-            {item.isClaimable && !item.isClaimed && (
+          <div className="flex flex-wrap gap-2">
+            {item.isClaimable && !item.isClaimed && !item.isCompleted && (
               <Button 
                 size="sm" 
                 onClick={() => onClaim(item)} 
@@ -191,7 +208,7 @@ const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContri
                 Claim
               </Button>
             )}
-            {item.isContributable && (
+            {item.isContributable && !item.isCompleted && (
               <Button 
                 size="sm" 
                 onClick={() => onContribute(item)} 

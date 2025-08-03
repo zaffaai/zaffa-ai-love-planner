@@ -29,6 +29,7 @@ interface GiftItem {
   isClaimable: boolean;
   isContributable: boolean;
   isClaimed: boolean;
+  isCompleted?: boolean;
   goalAmount?: number;
   currentAmount?: number;
   contributors: Contributor[];
@@ -200,6 +201,17 @@ const Wishes = () => {
     });
   };
 
+  const handleMarkComplete = (itemId: string) => {
+    setItems(items.map(item =>
+      item.id === itemId ? { ...item, isCompleted: !item.isCompleted } : item
+    ));
+    const item = items.find(i => i.id === itemId);
+    toast({
+      title: 'Success',
+      description: `Item "${item?.name}" marked as ${item?.isCompleted ? 'incomplete' : 'complete'}.`
+    });
+  };
+
   // Sort items: available items first, then claimed items
   const sortedItems = [...items].sort((a, b) => {
     if (a.isClaimed && !b.isClaimed) return 1;
@@ -242,6 +254,7 @@ const Wishes = () => {
               onDelete={handleDeleteItem}
               onClaim={handleClaimGift}
               onContribute={handleContribute}
+              onMarkComplete={handleMarkComplete}
             />
           ))}
         </div>
