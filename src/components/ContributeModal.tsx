@@ -12,6 +12,7 @@ interface Contributor {
   message?: string;
   amount?: number;
   date: string;
+  instapayUsername?: string;
 }
 
 interface GiftItem {
@@ -27,7 +28,7 @@ interface GiftItem {
 interface ContributeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onContribute: (itemId: string, contributorName: string, amount: number, message?: string) => void;
+  onContribute: (itemId: string, contributorName: string, amount: number, message?: string, instapayUsername?: string) => void;
   item: GiftItem | null;
 }
 
@@ -35,6 +36,7 @@ const ContributeModal = ({ isOpen, onClose, onContribute, item }: ContributeModa
   const [contributorName, setContributorName] = useState('');
   const [amount, setAmount] = useState('');
   const [message, setMessage] = useState('');
+  const [instapayUsername, setInstapayUsername] = useState('');
 
   const handleSubmit = () => {
     if (!contributorName.trim() || !amount.trim()) return;
@@ -42,12 +44,13 @@ const ContributeModal = ({ isOpen, onClose, onContribute, item }: ContributeModa
     const contributionAmount = parseFloat(amount);
     if (contributionAmount <= 0) return;
     
-    onContribute(item!.id, contributorName, contributionAmount, message || undefined);
+    onContribute(item!.id, contributorName, contributionAmount, message || undefined, instapayUsername || undefined);
     
     // Reset form
     setContributorName('');
     setAmount('');
     setMessage('');
+    setInstapayUsername('');
     onClose();
   };
 
@@ -55,6 +58,7 @@ const ContributeModal = ({ isOpen, onClose, onContribute, item }: ContributeModa
     setContributorName('');
     setAmount('');
     setMessage('');
+    setInstapayUsername('');
     onClose();
   };
 
@@ -106,6 +110,17 @@ const ContributeModal = ({ isOpen, onClose, onContribute, item }: ContributeModa
               min="1"
               max={remainingAmount}
               required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Your Instapay Username (Optional)
+            </label>
+            <Input
+              value={instapayUsername}
+              onChange={(e) => setInstapayUsername(e.target.value)}
+              placeholder="Enter your Instapay username"
             />
           </div>
 

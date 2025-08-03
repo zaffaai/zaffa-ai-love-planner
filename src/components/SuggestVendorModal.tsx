@@ -15,6 +15,7 @@ const SuggestVendorModal = ({ isOpen, onClose }: SuggestVendorModalProps) => {
   const [formData, setFormData] = useState({
     vendorName: '',
     category: '',
+    customCategory: '',
     facebook: '',
     instagram: '',
     website: ''
@@ -37,7 +38,8 @@ const SuggestVendorModal = ({ isOpen, onClose }: SuggestVendorModalProps) => {
     'Shoe Designer',
     'Videographer',
     'Transportation',
-    'Decoration'
+    'Decoration',
+    'Other'
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -46,6 +48,15 @@ const SuggestVendorModal = ({ isOpen, onClose }: SuggestVendorModalProps) => {
       toast({
         title: "Missing Information",
         description: "Please fill in vendor name and category",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (formData.category === 'Other' && !formData.customCategory.trim()) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter a custom category name",
         variant: "destructive"
       });
       return;
@@ -64,6 +75,7 @@ const SuggestVendorModal = ({ isOpen, onClose }: SuggestVendorModalProps) => {
       setFormData({
         vendorName: '',
         category: '',
+        customCategory: '',
         facebook: '',
         instagram: '',
         website: ''
@@ -120,6 +132,21 @@ const SuggestVendorModal = ({ isOpen, onClose }: SuggestVendorModalProps) => {
               </SelectContent>
             </Select>
           </div>
+
+          {formData.category === 'Other' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Enter Custom Category Name *
+              </label>
+              <Input
+                value={formData.customCategory}
+                onChange={(e) => handleInputChange('customCategory', e.target.value)}
+                placeholder="Enter custom category"
+                className="border-pink-200 focus:border-red-400 focus:ring-red-400"
+                required
+              />
+            </div>
+          )}
 
           <div className="space-y-3">
             <label className="block text-sm font-medium text-gray-700">

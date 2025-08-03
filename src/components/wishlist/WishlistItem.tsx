@@ -11,6 +11,7 @@ interface Contributor {
   message?: string;
   amount?: number;
   date: string;
+  instapayUsername?: string;
 }
 
 interface GiftItem {
@@ -124,13 +125,20 @@ const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContri
         {item.contributors.length > 0 ? (
           <div className="space-y-2">
             {item.contributors.map((contributor) => (
-              <div key={contributor.id} className="flex justify-between items-center text-sm bg-gray-50 p-2 rounded">
-                <div>
+              <div key={contributor.id} className="text-sm bg-gray-50 p-2 rounded">
+                <div className="flex justify-between items-center mb-1">
                   <span className="font-medium">{contributor.name}</span>
-                  {contributor.amount && <span className="text-gray-600 ml-2">EGP {contributor.amount}</span>}
+                  {contributor.amount && <span className="text-gray-600">EGP {contributor.amount}</span>}
                 </div>
+                {contributor.instapayUsername && (
+                  <div className="text-xs text-gray-500">
+                    Instapay: {contributor.instapayUsername}
+                  </div>
+                )}
                 {contributor.message && (
-                  <span className="text-gray-500 text-xs italic">"{contributor.message}"</span>
+                  <div className="text-xs text-gray-500 italic mt-1">
+                    "{contributor.message}"
+                  </div>
                 )}
               </div>
             ))}
@@ -141,57 +149,60 @@ const WishlistItem = ({ item, currentUserId, onEdit, onDelete, onClaim, onContri
       </div>
 
       <div className="flex justify-between items-center">
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-gray-500 hover:text-gray-700 border-gray-200"
-            onClick={() => onEdit(item)}
-          >
-            <Edit className="w-4 h-4 mr-2" />
-            Edit
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-red-500 hover:text-red-700 border-gray-200"
-            onClick={() => onDelete(item.id)}
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Delete
-          </Button>
-        </div>
-
-        <div className="flex gap-2">
-          {item.isClaimable && !item.isClaimed && (
-            <div className="relative">
+        {isOwner ? (
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-gray-500 hover:text-gray-700 border-gray-200"
+              onClick={() => onEdit(item)}
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              Edit
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-red-500 hover:text-red-700 border-gray-200"
+              onClick={() => onDelete(item.id)}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-green-600 hover:text-green-700 border-gray-200"
+              onClick={() => {/* TODO: Implement mark as complete */}}
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Mark Complete
+            </Button>
+          </div>
+        ) : (
+          <div className="flex gap-2">
+            {item.isClaimable && !item.isClaimed && (
               <Button 
                 size="sm" 
                 onClick={() => onClaim(item)} 
                 className="bg-red-600 hover:bg-red-700"
-                disabled={isOwner}
-                title={isOwner ? "You can't claim your own item" : ""}
               >
                 <Gift className="w-4 h-4 mr-2" />
                 Claim
               </Button>
-            </div>
-          )}
-          {item.isContributable && (
-            <div className="relative">
+            )}
+            {item.isContributable && (
               <Button 
                 size="sm" 
                 onClick={() => onContribute(item)} 
                 className="bg-blue-600 hover:bg-blue-700"
-                disabled={isOwner}
-                title={isOwner ? "You can't contribute to your own item" : ""}
               >
                 <DollarSign className="w-4 h-4 mr-2" />
                 Contribute
               </Button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

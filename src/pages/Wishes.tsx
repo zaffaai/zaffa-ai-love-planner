@@ -16,6 +16,7 @@ interface Contributor {
   message?: string;
   amount?: number;
   date: string;
+  instapayUsername?: string;
 }
 
 interface GiftItem {
@@ -101,7 +102,7 @@ const Wishes = () => {
   const { toast } = useToast();
 
   // Mock current user ID - in real app, this would come from auth context
-  const currentUserId = 'user456'; // Different from creator to test ownership logic
+  const currentUserId = 'user123'; // Same as creator to test ownership logic
 
   const handleAddItem = (newItemData: {
     name: string;
@@ -174,13 +175,20 @@ const Wishes = () => {
     });
   };
 
-  const handleContributeSubmit = (itemId: string, contributorName: string, amount: number, message?: string) => {
+  const handleContributeSubmit = (itemId: string, contributorName: string, amount: number, message?: string, instapayUsername?: string) => {
     const now = new Date();
     const dateString = now.toISOString().split('T')[0];
 
     setItems(items.map(item => {
       if (item.id === itemId) {
-        const updatedContributors = [...item.contributors, { id: String(Date.now()), name: contributorName, amount: amount, date: dateString, message: message }];
+        const updatedContributors = [...item.contributors, { 
+          id: String(Date.now()), 
+          name: contributorName, 
+          amount: amount, 
+          date: dateString, 
+          message: message,
+          instapayUsername: instapayUsername 
+        }];
         const totalContributed = updatedContributors.reduce((sum, contributor) => sum + (contributor.amount || 0), 0);
         return { ...item, contributors: updatedContributors, currentAmount: totalContributed };
       }

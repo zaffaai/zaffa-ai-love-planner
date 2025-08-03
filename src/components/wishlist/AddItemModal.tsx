@@ -116,7 +116,7 @@ const AddItemModal = ({ isOpen, onClose, onAddItem }: AddItemModalProps) => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
               <select
-                className="w-full p-2 border rounded-md text-sm"
+                className="w-full p-2 border border-input rounded-md text-sm bg-background focus:border-ring focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as 'Low' | 'Medium' | 'High')}
               >
