@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -15,7 +15,9 @@ const Login = () => {
   const [canResend, setCanResend] = useState(true);
   const [userType, setUserType] = useState<'user' | 'vendor'>('user');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const returnTo = searchParams.get('returnTo');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,8 +30,10 @@ const Login = () => {
         description: `Successfully signed in as ${userType === 'user' ? 'User' : 'Vendor'}`,
       });
       
-      // Role-based navigation
-      if (userType === 'vendor') {
+      // Role-based navigation with returnTo preservation
+      if (returnTo) {
+        navigate(returnTo);
+      } else if (userType === 'vendor') {
         navigate('/vendor-dashboard');
       } else {
         navigate('/onboarding'); // Redirect to onboarding for profile completion
@@ -227,7 +231,7 @@ const Login = () => {
           <p className="text-center mt-4 text-sm text-gray-600">
             Don't have an account?{' '}
             <button
-              onClick={() => navigate('/signup')}
+              onClick={() => navigate(returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup')}
               className={`font-medium ${userType === 'user' ? 'text-red-600 hover:text-red-700' : 'text-blue-600 hover:text-blue-700'}`}
             >
               Sign up

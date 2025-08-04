@@ -4,12 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Calendar, MapPin, Gift, Heart, Bot, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 const Home = () => {
   const navigate = useNavigate();
   const [showWishlist, setShowWishlist] = useState(true);
   const [showNour, setShowNour] = useState(true);
+  const [registrySearch, setRegistrySearch] = useState('');
 
   // Mock user state - in real app, this would come from auth context
   const isLoggedIn = true;
@@ -98,6 +100,14 @@ const Home = () => {
     }
   };
 
+  const handleRegistrySearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (registrySearch.trim()) {
+      navigate(`/wishlist/shared/${registrySearch.trim()}`);
+      setRegistrySearch('');
+    }
+  };
+
   return (
     <div className="min-h-screen">
       <div className="max-w-4xl mx-auto px-6 py-8 space-y-8">
@@ -179,6 +189,29 @@ const Home = () => {
             <p className="text-gray-800 text-center">
               Currently available in Alexandria — more cities coming soon
             </p>
+          </div>
+        </div>
+
+        {/* Registry Search Section */}
+        <div className="wedding-card p-8 text-center bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+          <div className="max-w-md mx-auto">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">Find a Gift Registry</h2>
+            <p className="text-gray-700 mb-6">Search for a wedding gift registry using the unique registry ID</p>
+            <form onSubmit={handleRegistrySearch} className="space-y-4">
+              <Input
+                value={registrySearch}
+                onChange={(e) => setRegistrySearch(e.target.value)}
+                placeholder="Enter Registry ID (e.g., #ZAF-4832)"
+                className="w-full border-blue-200 focus:border-blue-400 focus:ring-blue-400 text-center"
+              />
+              <Button 
+                type="submit"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3 text-lg w-full"
+              >
+                <Search className="w-5 h-5 mr-2" />
+                Search Registry
+              </Button>
+            </form>
           </div>
         </div>
 

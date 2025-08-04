@@ -44,6 +44,7 @@ interface WishlistOwner {
 // Mock data - In real app, this would come from API
 const mockWishlistData = {
   id: 'demo-wishlist',
+  registryId: '#ZAF-4832', // Unique registry ID
   owner: {
     id: 'user123',
     name: 'Sarah & Ahmed',
@@ -124,7 +125,8 @@ const SharedWishlist = () => {
         // For now, simulate delay and use mock data
         await new Promise(resolve => setTimeout(resolve, 1000));
         
-        if (wishlistId === 'demo-wishlist' || wishlistId === 'shared') {
+        // Handle both direct ID and registry ID searches
+        if (wishlistId === 'demo-wishlist' || wishlistId === 'shared' || wishlistId === '#ZAF-4832' || wishlistId === 'ZAF-4832') {
           setWishlistData(mockWishlistData);
         } else {
           // Handle case where wishlist doesn't exist
@@ -251,7 +253,8 @@ const SharedWishlist = () => {
             )}
             <div>
               <h1 className="text-3xl font-bold text-gray-800">{wishlistData.owner.name}'s Wishlist</h1>
-              <p className="text-gray-600">Share the joy by contributing to their special moments</p>
+              <p className="text-gray-600">Registry ID: {(wishlistData as any).registryId}</p>
+              <p className="text-gray-500 text-sm">Share the joy by contributing to their special moments</p>
             </div>
           </div>
           

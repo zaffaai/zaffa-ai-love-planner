@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -27,7 +27,9 @@ const Signup = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [userType, setUserType] = useState<'user' | 'vendor'>('user');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const returnTo = searchParams.get('returnTo');
 
   const handleUserChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUserFormData(prev => ({
@@ -79,7 +81,12 @@ const Signup = () => {
         description: "Your account has been created successfully",
       });
       setIsLoading(false);
-      navigate('/onboarding'); // Redirect to onboarding instead of profile
+      // Preserve context or redirect to onboarding
+      if (returnTo) {
+        navigate(returnTo);
+      } else {
+        navigate('/onboarding'); // Redirect to onboarding instead of profile
+      }
     }, 1000);
   };
 
@@ -121,7 +128,12 @@ const Signup = () => {
         description: "Your vendor account has been created successfully",
       });
       setIsLoading(false);
-      navigate('/vendor-dashboard');
+      // Preserve context or redirect to vendor dashboard
+      if (returnTo) {
+        navigate(returnTo);
+      } else {
+        navigate('/vendor-dashboard');
+      }
     }, 1000);
   };
 
@@ -372,7 +384,7 @@ const Signup = () => {
           <p className="text-center mt-4 text-sm text-gray-600">
             Already have an account?{' '}
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate(returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login')}
               className={`font-medium ${userType === 'user' ? 'text-red-600 hover:text-red-700' : 'text-blue-600 hover:text-blue-700'}`}
             >
               Sign in
