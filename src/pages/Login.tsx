@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -14,6 +15,8 @@ const Login = () => {
   const [forgotEmail, setForgotEmail] = useState('');
   const [canResend, setCanResend] = useState(true);
   const [userType, setUserType] = useState<'user' | 'vendor'>('user');
+  const [showTerms, setShowTerms] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -216,17 +219,17 @@ const Login = () => {
           </div>
 
           {/* Terms and Privacy */}
-          <p className="text-center mt-6 text-xs text-gray-500">
+          <div className="text-center mt-6 text-xs text-muted-foreground">
             By continuing, you agree to our{' '}
-            <a href="/terms" className="text-red-600 hover:text-red-700 underline">
+            <button type="button" onClick={() => setShowTerms(true)} className="underline text-red-600 hover:text-red-700">
               Terms of Service
-            </a>{' '}
+            </button>{' '}
             and{' '}
-            <a href="/privacy" className="text-red-600 hover:text-red-700 underline">
+            <button type="button" onClick={() => setShowPrivacy(true)} className="underline text-red-600 hover:text-red-700">
               Privacy Policy
-            </a>
+            </button>
             . We collect the data you provide and may share it with selected vendors to improve your experience.
-          </p>
+          </div>
 
           <p className="text-center mt-4 text-sm text-gray-600">
             Don't have an account?{' '}
@@ -283,6 +286,42 @@ const Login = () => {
                 {canResend ? 'Send Reset Link' : 'Please wait...'}
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Terms of Service Modal */}
+      <Dialog open={showTerms} onOpenChange={setShowTerms}>
+        <DialogContent className="max-w-2xl bg-background">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Terms of Service</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground -mt-2">Effective Date: August 9, 2025</p>
+          <ScrollArea className="max-h-[60vh] pr-2">
+            <div className="space-y-4 text-foreground text-sm leading-relaxed">
+              <p>[Terms of Service content goes here. Please provide the full text to insert.]</p>
+            </div>
+          </ScrollArea>
+          <div className="flex justify-end pt-4">
+            <Button variant="outline" onClick={() => setShowTerms(false)}>Close</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Privacy Policy Modal */}
+      <Dialog open={showPrivacy} onOpenChange={setShowPrivacy}>
+        <DialogContent className="max-w-2xl bg-background">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">Privacy Policy</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground -mt-2">Effective Date: August 9, 2025</p>
+          <ScrollArea className="max-h-[60vh] pr-2">
+            <div className="space-y-4 text-foreground text-sm leading-relaxed">
+              <p>[Privacy Policy content goes here. Please provide the full text to insert.]</p>
+            </div>
+          </ScrollArea>
+          <div className="flex justify-end pt-4">
+            <Button variant="outline" onClick={() => setShowPrivacy(false)}>Close</Button>
           </div>
         </DialogContent>
       </Dialog>
