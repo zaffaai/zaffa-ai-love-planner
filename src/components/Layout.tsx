@@ -25,7 +25,18 @@ const Layout = ({ children }: LayoutProps) => {
   const hideNavigation = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/onboarding';
   const isSharedWishlistPage = location.pathname.startsWith('/wishlist/shared/');
   const showGuestHeader = isSharedWishlistPage && !isLoggedIn;
-  const isProfileIncomplete = true;
+  const isProfileIncomplete = (() => {
+    try {
+      const raw = localStorage.getItem('userProfile');
+      if (!raw) return true; // no profile saved => incomplete
+      const p = JSON.parse(raw);
+      if (p?.profileComplete === true) return false; // explicit completion flag
+      const required = ['phoneNumber', 'city', 'weddingDate'];
+      return !required.every((k) => p?.[k] && String(p[k]).trim() !== '');
+    } catch {
+      return true;
+    }
+  })();
   const shouldShowBanner = isLoggedIn && isProfileIncomplete && showProfileBanner && (location.pathname === '/' || location.pathname === '/profile');
 
   const navigationItems = [

@@ -21,7 +21,6 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
-  fullName: z.string().min(2, 'Full name must be at least 2 characters'),
   phoneNumber: z.string().min(10, 'Please enter a valid phone number'),
   city: z.string().min(1, 'Please select your city'),
   weddingDate: z.date({
@@ -49,7 +48,6 @@ const Onboarding = () => {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fullName: '',
       phoneNumber: '',
       city: '',
       partnerName: '',
@@ -115,7 +113,8 @@ const Onboarding = () => {
       // Store profile data in localStorage for demo purposes
       localStorage.setItem('userProfile', JSON.stringify({
         ...data,
-        profilePicture: profileImage || defaultAvatars[0]
+        profilePicture: profileImage || defaultAvatars[0],
+        profileComplete: true,
       }));
       
       toast({
@@ -201,23 +200,6 @@ const Onboarding = () => {
               {/* Required Fields */}
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="fullName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-gray-700 font-medium">Full Name *</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Your full name"
-                            {...field}
-                            className="border-pink-200 focus:border-red-400 focus:ring-red-400"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
                   <FormField
                     control={form.control}

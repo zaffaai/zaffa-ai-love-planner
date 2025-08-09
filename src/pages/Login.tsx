@@ -207,16 +207,18 @@ const Login = () => {
             </TabsContent>
           </Tabs>
 
-          {/* Guest Mode Button */}
-          <div className="mt-6">
-            <Button
-              onClick={handleGuestMode}
-              variant="outline"
-              className="w-full border-gray-300 hover:border-gray-400 hover:bg-gray-50 text-gray-700"
-            >
-              Continue as Guest
-            </Button>
-          </div>
+          {/* Guest Mode Button (User only) */}
+          {userType === 'user' && (
+            <div className="mt-6">
+              <Button
+                onClick={handleGuestMode}
+                variant="outline"
+                className="w-full border-gray-300 hover:border-gray-400 hover:bg-gray-50 text-gray-700"
+              >
+                Continue as Guest
+              </Button>
+            </div>
+          )}
 
           {/* Terms and Privacy */}
           <div className="text-center mt-6 text-xs text-muted-foreground">
