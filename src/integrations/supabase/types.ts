@@ -10,11 +10,91 @@ export type Database = {
   // Allows to automatically instanciate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "13.0.4"
   }
   public: {
     Tables: {
-      [_ in never]: never
+      vendor_suggestions: {
+        Row: {
+          category: string
+          facebook_url: string | null
+          id: string
+          instagram_url: string | null
+          name: string
+          submitted_at: string | null
+          website_url: string | null
+        }
+        Insert: {
+          category: string
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          name: string
+          submitted_at?: string | null
+          website_url?: string | null
+        }
+        Update: {
+          category?: string
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          name?: string
+          submitted_at?: string | null
+          website_url?: string | null
+        }
+        Relationships: []
+      }
+      vendors: {
+        Row: {
+          category: string
+          city: string | null
+          created_at: string | null
+          description: string | null
+          facebook_handle: string | null
+          gallery_urls: string[] | null
+          id: string
+          instagram_handle: string | null
+          is_verified: boolean | null
+          name: string
+          phone: string | null
+          profile_image_url: string | null
+          support_count: number | null
+          website: string | null
+        }
+        Insert: {
+          category: string
+          city?: string | null
+          created_at?: string | null
+          description?: string | null
+          facebook_handle?: string | null
+          gallery_urls?: string[] | null
+          id?: string
+          instagram_handle?: string | null
+          is_verified?: boolean | null
+          name: string
+          phone?: string | null
+          profile_image_url?: string | null
+          support_count?: number | null
+          website?: string | null
+        }
+        Update: {
+          category?: string
+          city?: string | null
+          created_at?: string | null
+          description?: string | null
+          facebook_handle?: string | null
+          gallery_urls?: string[] | null
+          id?: string
+          instagram_handle?: string | null
+          is_verified?: boolean | null
+          name?: string
+          phone?: string | null
+          profile_image_url?: string | null
+          support_count?: number | null
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
