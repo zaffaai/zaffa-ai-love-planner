@@ -18,7 +18,11 @@ import Profile from "./pages/Profile";
 import Services from "./pages/Services";
 import Wishes from "./pages/Wishes";
 import SharedWishlist from "./pages/SharedWishlist";
+import Invitations from "./pages/Invitations";
+import GuestList from "./pages/GuestList";
+import Community from "./pages/Community";
 import Nour from "./pages/Nour";
+import RSVPForm from "./pages/RSVPForm";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +40,9 @@ const App = () => (
             <Route path="/signup" element={<Signup />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/explore" element={<Explore />} />
+            <Route path="/invitations" element={<Invitations />} />
+            <Route path="/guest-list" element={<GuestList />} />
+            <Route path="/community" element={<Community />} />
             <Route path="/vendor/:id" element={<VendorDetails />} />
             <Route path="/vendor-dashboard" element={<VendorDashboard />} />
             <Route path="/favorites" element={<Favorites />} />
@@ -45,6 +52,7 @@ const App = () => (
             <Route path="/todo" element={<TodoList />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/services" element={<Services />} />
+            <Route path="/rsvp/:weddingId" element={<RSVPForm />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Layout>

@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 interface NavigationItem {
   name: string;
   path: string;
-  icon: React.ComponentType<{ size?: number }>;
+  icon: any;
   guestAllowed: boolean;
 }
 
